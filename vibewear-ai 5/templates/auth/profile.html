@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header-small">
+            <h1>My Profile</h1>
+            <p>Manage your account and preferences</p>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-grid">
+            <!-- Profile Card -->
+            <div class="profile-card glass-card-3d reveal">
+                <div class="profile-header">
+                    <div class="avatar-large">
+                        {{ user.name[0]|upper }}
+                    </div>
+                    <div class="profile-info">
+                        <h2>{{ user.name }}</h2>
+                        <p>{{ user.email }}</p>
+                        <span class="member-since">
+                            <i class="fas fa-calendar"></i>
+                            Member since {{ user.created_at.strftime('%B %Y') }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-value">{{ user.get_wardrobe_count() }}</span>
+                        <span class="stat-label">Items</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.get_outfit_count() }}</span>
+                        <span class="stat-label">Outfits</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ user.last_login.strftime('%b %d') if user.last_login else 'Never' }}</span>
+                        <span class="stat-label">Last Login</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile -->
+            <div class="settings-card glass-card reveal">
+                <div class="card-tabs">
+                    <button class="tab-btn active" data-tab="profile">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </button>
+                    <button class="tab-btn" data-tab="preferences">
+                        <i class="fas fa-sliders-h"></i>
+                        Preferences
+                    </button>
+                    <button class="tab-btn" data-tab="security">
+                        <i class="fas fa-shield-alt"></i>
+                        Security
+                    </button>
+                </div>
+
+                <!-- Profile Tab -->
+                <div id="profile-tab" class="tab-content active">
+                    <form method="POST" action="{{ url_for('auth.profile') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update_profile">
+                        
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-input" value="{{ user.name }}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" value="{{ user.email }}" disabled>
+                            <p class="form-hint">Email cannot be changed</p>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-3d">
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Preferences Tab -->
+                <div id="preferences-tab" class="tab-content">
+                    <form method="POST" action="{{ url_for('auth.profile') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update_preferences">
+                        
+                        <div class="form-group">
+                            <label class="form-label">Preferred Colors</label>
+                            <div class="color-preferences">
+                                {% set pref_colors = user.get_style_preferences().get('preferred_colors', []) %}
+                                {% for color in ['black', 'white', 'navy', 'gray', 'beige', 'red', 'blue', 'green', 'pink', 'purple'] %}
+                                <label class="color-checkbox">
+                                    <input type="checkbox" name="preferred_colors" value="{{ color }}"
+                                           {% if color in pref_colors %}checked{% endif %}>
+                                    <span class="color-swatch" style="background: {{ color }};" title="{{ color|title }}"></span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Preferred Styles</label>
+                            {% set pref_styles = user.get_style_preferences().get('preferred_styles', []) %}
+                            <div class="style-checkboxes">
+                                {% for style in ['casual', 'formal', 'sporty', 'vintage', 'minimalist', 'bohemian'] %}
+                                <label class="style-checkbox">
+                                    <input type="checkbox" name="preferred_styles" value="{{ style }}"
+                                           {% if style in pref_styles %}checked{% endif %}>
+                                    <span>{{ style|title }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-3d">
+                            <i class="fas fa-save"></i>
+                            Save Preferences
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Security Tab -->
+                <div id="security-tab" class="tab-content">
+                    <form method="POST" action="{{ url_for('auth.profile') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="change_password">
+                        
+                        <div class="form-group">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" name="current_password" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="new_password" class="form-input" required minlength="8">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" name="confirm_new_password" class="form-input" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-3d">
+                            <i class="fas fa-key"></i>
+                            Change Password
+                        </button>
+                    </form>
+                    
+                    <div class="danger-zone">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Danger Zone</h4>
+                        <p>Once you delete your account, there is no going back. Please be certain.</p>
+                        <button type="button" class="btn btn-danger" onclick="showDeleteModal()">
+                            <i class="fas fa-trash"></i>
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-overlay" onclick="hideDeleteModal()"></div>
+    <div class="modal-content glass-card">
+        <h3><i class="fas fa-exclamation-triangle"></i> Delete Account</h3>
+        <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+        <p>All your wardrobe items, outfits, and data will be permanently deleted.</p>
+        
+        <form method="POST" action="{{ url_for('auth.delete_account') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-group">
+                <label class="form-label">Enter your password to confirm</label>
+                <input type="password" name="password" class="form-input" required>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="hideDeleteModal()">Cancel</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Delete My Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.profile-page {
+    padding-bottom: var(--space-3xl);
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.page-header-small {
+    padding: var(--space-xl) 0;
+}
+
+.page-header-small h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: var(--space-xs);
+}
+
+.page-header-small p {
+    color: var(--text-secondary);
+}
+
+/* Profile Grid */
+.profile-grid {
+    display: grid;
+    gap: var(--space-xl);
+}
+
+/* Profile Card */
+.profile-card {
+    padding: var(--space-xl);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.avatar-large {
+    width: 80px;
+    height: 80px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.profile-info h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+}
+
+.profile-info p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xs);
+}
+
+.member-since {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.member-since i {
+    margin-right: var(--space-xs);
+}
+
+.profile-stats {
+    display: flex;
+    gap: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border-glass);
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-light);
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* Settings Card */
+.settings-card {
+    overflow: hidden;
+}
+
+.card-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: var(--space-md);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    transition: var(--transition-fast);
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-glass);
+}
+
+.tab-btn.active {
+    color: var(--primary-light);
+    border-bottom: 2px solid var(--primary);
+}
+
+.tab-content {
+    display: none;
+    padding: var(--space-xl);
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Color Preferences */
+.color-preferences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.color-checkbox {
+    cursor: pointer;
+}
+
+.color-checkbox input {
+    display: none;
+}
+
+.color-swatch {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    transition: var(--transition-fast);
+}
+
+.color-checkbox input:checked + .color-swatch {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+}
+
+/* Style Checkboxes */
+.style-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.style-checkbox {
+    cursor: pointer;
+}
+
+.style-checkbox input {
+    display: none;
+}
+
+.style-checkbox span {
+    display: block;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    transition: var(--transition-fast);
+}
+
+.style-checkbox input:checked + span {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Danger Zone */
+.danger-zone {
+    margin-top: var(--space-xl);
+    padding: var(--space-lg);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-md);
+}
+
+.danger-zone h4 {
+    color: #ef4444;
+    margin-bottom: var(--space-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.danger-zone p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: var(--space-md);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 450px;
+    padding: var(--space-xl);
+    z-index: 1;
+}
+
+.modal-content h3 {
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: #ef4444;
+}
+
+.modal-content p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+}
+
+.modal-actions {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+}
+
+.modal-actions .btn {
+    flex: 1;
+}
+</style>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        
+        // Update buttons
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Update content
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(tab + '-tab').classList.add('active');
+    });
+});
+
+// Delete modal
+function showDeleteModal() {
+    document.getElementById('deleteModal').classList.add('active');
+}
+
+function hideDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+</script>
+{% endblock %}

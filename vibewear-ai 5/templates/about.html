@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+
+{% block title %}About - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <!-- Hero -->
+    <section class="about-hero">
+        <div class="container">
+            <h1 class="reveal">About VibeWear AI</h1>
+            <p class="reveal">Revolutionizing the way you dress, one outfit at a time</p>
+        </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission-section">
+        <div class="container">
+            <div class="mission-card glass-card-3d reveal">
+                <div class="mission-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h2>Our Mission</h2>
+                <p>At VibeWear AI, we believe that everyone deserves to feel confident in what they wear. Our mission is to eliminate the daily stress of choosing outfits by providing intelligent, personalized recommendations that match your style, the weather, and the occasion.</p>
+                <p>We're combining cutting-edge artificial intelligence with fashion expertise to create a tool that understands your wardrobe better than you do.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works-section">
+        <div class="container">
+            <h2 class="section-title reveal">How VibeWear AI Works</h2>
+            
+            <div class="steps-timeline">
+                <div class="timeline-step reveal">
+                    <div class="step-number">1</div>
+                    <div class="step-content glass-card">
+                        <h3>Upload Your Wardrobe</h3>
+                        <p>Take photos of your clothing items and upload them to your virtual wardrobe. Organize by category, color, and occasion.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-step reveal">
+                    <div class="step-number">2</div>
+                    <div class="step-content glass-card">
+                        <h3>AI Analysis</h3>
+                        <p>Our AI analyzes your items, learning about colors, styles, and patterns to understand your personal fashion sense.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-step reveal">
+                    <div class="step-number">3</div>
+                    <div class="step-content glass-card">
+                        <h3>Smart Recommendations</h3>
+                        <p>Get personalized outfit suggestions based on weather, occasion, and your unique style preferences.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item reveal">
+                    <span class="stat-number-large" data-counter="50000">0</span>
+                    <span class="stat-label-large">Happy Users</span>
+                </div>
+                <div class="stat-item reveal">
+                    <span class="stat-number-large" data-counter="1000000">0</span>
+                    <span class="stat-label-large">Outfits Created</span>
+                </div>
+                <div class="stat-item reveal">
+                    <span class="stat-number-large" data-counter="5000000">0</span>
+                    <span class="stat-label-large">Items Cataloged</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section class="team-section">
+        <div class="container">
+            <h2 class="section-title reveal">Built with Passion</h2>
+            <p class="section-subtitle reveal">By a team of fashion enthusiasts and tech innovators</p>
+            
+            <div class="team-grid">
+                <div class="team-card glass-card reveal">
+                    <div class="team-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h4>AI Technology</h4>
+                    <p>Powered by advanced machine learning algorithms that understand fashion and style.</p>
+                </div>
+                
+                <div class="team-card glass-card reveal">
+                    <div class="team-avatar" style="background: var(--gradient-secondary);">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h4>Design Excellence</h4>
+                    <p>Beautiful, intuitive interface designed for the best user experience.</p>
+                </div>
+                
+                <div class="team-card glass-card reveal">
+                    <div class="team-avatar" style="background: var(--gradient-accent);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Privacy First</h4>
+                    <p>Your data is secure. We prioritize privacy and data protection.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact CTA -->
+    <section class="contact-cta">
+        <div class="container">
+            <div class="cta-card glass-card-3d reveal">
+                <h2>Get in Touch</h2>
+                <p>Have questions or feedback? We'd love to hear from you.</p>
+                <a href="mailto:hello@vibewear.ai" class="btn btn-primary btn-lg btn-3d">
+                    <i class="fas fa-envelope"></i>
+                    Contact Us
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.about-page {
+    padding-bottom: var(--space-3xl);
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+/* Hero */
+.about-hero {
+    padding: var(--space-3xl) 0 var(--space-2xl);
+    text-align: center;
+}
+
+.about-hero h1 {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: var(--space-md);
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.about-hero p {
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+}
+
+/* Mission */
+.mission-section {
+    padding: var(--space-xl) 0;
+}
+
+.mission-card {
+    text-align: center;
+    padding: var(--space-3xl);
+}
+
+.mission-icon {
+    width: 100px;
+    height: 100px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto var(--space-xl);
+}
+
+.mission-card h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: var(--space-lg);
+}
+
+.mission-card p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+    line-height: 1.8;
+}
+
+/* How It Works */
+.how-it-works-section {
+    padding: var(--space-3xl) 0;
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+}
+
+.steps-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+.timeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-lg);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+    padding: var(--space-lg);
+}
+
+.step-content h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+}
+
+.step-content p {
+    color: var(--text-secondary);
+}
+
+/* Stats */
+.stats-section {
+    padding: var(--space-3xl) 0;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-xl);
+    text-align: center;
+}
+
+.stat-item {
+    padding: var(--space-xl);
+}
+
+.stat-number-large {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-label-large {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+/* Team */
+.team-section {
+    padding: var(--space-3xl) 0;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2xl);
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-xl);
+}
+
+.team-card {
+    text-align: center;
+    padding: var(--space-xl);
+}
+
+.team-avatar {
+    width: 80px;
+    height: 80px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto var(--space-lg);
+}
+
+.team-card h4 {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-sm);
+}
+
+.team-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Contact CTA */
+.contact-cta {
+    padding: var(--space-xl) 0;
+}
+
+.cta-card {
+    text-align: center;
+    padding: var(--space-3xl);
+}
+
+.cta-card h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+}
+
+.cta-card p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .about-hero h1 {
+        font-size: 2rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .timeline-step {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#15173D"/>
+  <g transform="translate(160, 80) scale(4)">
+    <path d="M12 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM4 6v2l2 2v10c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V10l2-2V6c0-1.1-.9-2-2-2h-3.17c-.41-1.16-1.52-2-2.83-2s-2.42.84-2.83 2H4c-1.1 0-2 .9-2 2zm14 2h-1.1l-1.9 1.9V18h-6V9.9L7.1 8H6V6h12v2z" fill="#E491C9"/>
+  </g>
+  <text x="200" y="240" font-family="Arial, sans-serif" font-size="20" fill="#F1E9E9" text-anchor="middle">Shirt</text>
+</svg>

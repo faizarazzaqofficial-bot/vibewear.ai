@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Suggestions - Shop VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="suggestions-page" style="background: #F1E9E9; min-height: 100vh; padding-bottom: 4rem;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
+        
+        <!-- Cart Floating Button -->
+        <div style="position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+            <a href="{{ url_for('shop.view_cart') }}" style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: #E491C9; color: #15173D; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-decoration: none; position: relative; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                <i class="fas fa-shopping-cart" style="font-size: 1.5rem;"></i>
+                {% if cart_count > 0 %}
+                <span style="position: absolute; top: -5px; right: -5px; background: #15173D; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;">
+                    {{ cart_count }}
+                </span>
+                {% endif %}
+            </a>
+        </div>
+
+        <div class="page-header" style="padding: 3rem 0; text-align: center;">
+            <h1 style="color: #15173D; font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;"><i class="fas fa-magic me-3 text-primary" style="color: #E491C9 !important;"></i>Smart Suggestions</h1>
+            <p style="color: #5a5a7a;">Personalized recommendations based on your wardrobe gaps and AI analysis.</p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="wardrobe-analysis" style="background: #ffffff; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); position: sticky; top: 2rem;">
+                    <h3 style="color: #15173D; font-weight: 800; font-size: 1.3rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #F1E9E9;">Wardrobe Analysis</h3>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <span style="color: #5a5a7a; font-size: 0.9rem; font-weight: 600;">Total Items</span>
+                        <div style="font-size: 2rem; font-weight: 800; color: #15173D;">{{ analysis.total_items }}</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <span style="color: #5a5a7a; font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 10px;">Category Breakdown</span>
+                        {% for cat, data in analysis.category_breakdown.items() %}
+                        <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                            <div style="width: 80px; font-size: 0.85rem; font-weight: 600; color: #15173D;">{{ cat|title }}</div>
+                            <div style="flex: 1; background: #F1E9E9; height: 8px; border-radius: 4px; margin: 0 10px; overflow: hidden;">
+                                <div style="width: {{ data.percentage }}%; height: 100%; background: #E491C9;"></div>
+                            </div>
+                            <div style="width: 30px; text-align: right; font-size: 0.8rem; color: #5a5a7a;">{{ data.count }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if analysis.suggestions %}
+                    <div>
+                        <span style="color: #5a5a7a; font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 10px;">AI Insights</span>
+                        <ul style="padding-left: 1.2rem; color: #15173D; font-size: 0.9rem;">
+                            {% for insight in analysis.suggestions %}
+                            <li style="margin-bottom: 5px;">{{ insight }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="col-lg-8">
+                <div class="suggestions-list" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    {% for item in suggestions %}
+                    <div class="suggestion-card" style="background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); display: flex;">
+                        <div style="width: 5px; background: {% if item.priority == 'high' %}#dc3545{% elif item.priority == 'medium' %}#ffc107{% else %}#17a2b8{% endif %};"></div>
+                        
+                        <div style="padding: 2rem; display: flex; flex-direction: column; flex: 1;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="background: #F1E9E9; color: #15173D; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 5px 10px; border-radius: 20px;">
+                                    {{ item.category }}
+                                </span>
+                                <span style="font-size: 12px; font-weight: 700; color: {% if item.priority == 'high' %}#dc3545{% elif item.priority == 'medium' %}#ffc107{% else %}#17a2b8{% endif %};">
+                                    {{ item.priority|upper }} PRIORITY
+                                </span>
+                            </div>
+                            
+                            <h3 style="color: #15173D; font-weight: 800; font-size: 1.5rem; margin-bottom: 10px;">{{ item.product.name }}</h3>
+                            <p style="color: #5a5a7a; font-size: 1rem; margin-bottom: 20px; flex: 1;">
+                                <i class="fas fa-info-circle me-2" style="color: #E491C9;"></i> {{ item.reason }}
+                            </p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="font-weight: 800; font-size: 1.2rem; color: #15173D;">${{ "%.2f"|format(item.product.price) }}</div>
+                                <a href="{{ url_for('shop.product_detail', id=item.product.id) }}" style="background: #15173D; color: #F1E9E9; padding: 10px 25px; border-radius: 8px; text-decoration: none; font-weight: 700; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.backgroundColor='#15173D'; this.style.color='#F1E9E9'">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div style="width: 250px; display: none; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                            {% if item.product.image_url %}
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-box" style="font-size: 4rem; color: #e0d4d4;"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 4rem; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05);">
+                        <i class="fas fa-check-circle fa-4x mb-4" style="color: #28a745;"></i>
+                        <h2 style="color: #15173D; font-weight: 800; margin-bottom: 1rem;">Your wardrobe is solid!</h2>
+                        <p style="color: #5a5a7a; margin-bottom: 2rem;">We couldn't find any major gaps in your wardrobe right now.</p>
+                        <a href="{{ url_for('shop.index') }}" style="display: inline-block; background: #15173D; color: #F1E9E9; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 700; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.backgroundColor='#15173D'; this.style.color='#F1E9E9'">
+                            Browse Shop Anyway
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

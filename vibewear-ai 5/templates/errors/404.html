@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content reveal-scale">
+        <div class="error-icon">
+            <i class="fas fa-compass"></i>
+        </div>
+        <h1>404</h1>
+        <h2>Page Not Found</h2>
+        <p>Oops! The page you're looking for seems to have wandered off.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg btn-3d">
+                <i class="fas fa-home"></i>
+                Go to Dashboard
+            </a>
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline btn-lg">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+}
+
+.error-content {
+    text-align: center;
+    max-width: 500px;
+}
+
+.error-icon {
+    width: 120px;
+    height: 120px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto var(--space-xl);
+    animation: float 3s ease-in-out infinite;
+}
+
+.error-content h1 {
+    font-family: var(--font-display);
+    font-size: 6rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+}
+
+.error-content h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-md);
+}
+
+.error-content p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+}
+
+.error-actions {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+</style>
+{% endblock %}

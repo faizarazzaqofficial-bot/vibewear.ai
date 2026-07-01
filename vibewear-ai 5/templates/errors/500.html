@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content reveal-scale">
+        <div class="error-icon" style="background: linear-gradient(135deg, #EF4444, #F59E0B);">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1>500</h1>
+        <h2>Server Error</h2>
+        <p>Oops! Something went wrong on our end. We're working to fix it.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg btn-3d">
+                <i class="fas fa-home"></i>
+                Go to Dashboard
+            </a>
+            <button onclick="location.reload()" class="btn btn-outline btn-lg">
+                <i class="fas fa-redo"></i>
+                Try Again
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+}
+
+.error-content {
+    text-align: center;
+    max-width: 500px;
+}
+
+.error-icon {
+    width: 120px;
+    height: 120px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto var(--space-xl);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.error-content h1 {
+    font-family: var(--font-display);
+    font-size: 6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #EF4444, #F59E0B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+}
+
+.error-content h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-md);
+}
+
+.error-content p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+}
+
+.error-actions {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+</style>
+{% endblock %}

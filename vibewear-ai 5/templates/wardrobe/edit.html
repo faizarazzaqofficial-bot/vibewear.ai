@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ item.name }} - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="edit-item-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header-small">
+            <a href="{{ url_for('wardrobe.view_item', item_id=item.id) }}" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Details
+            </a>
+            <h1>Edit Item</h1>
+            <p>Update details for "{{ item.name }}"</p>
+        </div>
+
+        <!-- Form -->
+        <div class="form-card glass-card-3d reveal">
+            <form method="POST" action="{{ url_for('wardrobe.edit_item', item_id=item.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-grid">
+                    <!-- Image Upload -->
+                    <div class="form-section image-section">
+                        <label class="section-label">Item Image</label>
+                        <div class="image-upload" id="imageUpload">
+                            <input type="file" name="image" id="imageInput" accept="image/*" class="hidden">
+                            <input type="file" name="camera_image" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+                            <div class="upload-placeholder {% if item.image_url %}hidden{% endif %}" id="uploadPlaceholder">
+                                <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem;">
+                                    <div id="btnUpload" style="padding: 1rem; border-radius: 12px; background: rgba(21, 23, 61, 0.05); transition: all 0.3s; cursor: pointer;" onmouseover="this.style.background='rgba(228, 145, 201, 0.1)'" onmouseout="this.style.background='rgba(21, 23, 61, 0.05)'">
+                                        <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: #E491C9; margin-bottom: 0.5rem;"></i>
+                                        <p style="color: #15173D; font-weight: 600; font-size: 0.9rem; margin: 0;">Upload File</p>
+                                    </div>
+                                    <div id="btnCamera" style="padding: 1rem; border-radius: 12px; background: rgba(21, 23, 61, 0.05); transition: all 0.3s; cursor: pointer;" onmouseover="this.style.background='rgba(228, 145, 201, 0.1)'" onmouseout="this.style.background='rgba(21, 23, 61, 0.05)'">
+                                        <i class="fas fa-camera" style="font-size: 2.5rem; color: #E491C9; margin-bottom: 0.5rem;"></i>
+                                        <p style="color: #15173D; font-weight: 600; font-size: 0.9rem; margin: 0;">Take Photo</p>
+                                    </div>
+                                </div>
+                                <span>Supports: JPG, PNG, WEBP</span>
+                            </div>
+                            <div class="image-preview {% if not item.image_url %}hidden{% endif %}" id="imagePreview">
+                                <img src="{{ item.get_image_path() }}" alt="Preview" id="previewImg">
+                                <button type="button" class="remove-image" id="removeImage">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="form-section details-section">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="name">
+                                    Item Name <span>*</span>
+                                </label>
+                                <input type="text" id="name" name="name" class="form-input" 
+                                       value="{{ item.name }}" placeholder="e.g., Blue Denim Jacket" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label class="form-label" for="category">
+                                    Category <span>*</span>
+                                </label>
+                                <select id="category" name="category" class="form-select" required>
+                                    <option value="">Select Category</option>
+                                    {% for cat, subcats in categories.items() %}
+                                    <option value="{{ cat }}" {% if item.category == cat %}selected{% endif %}>
+                                        {{ cat|title }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="subcategory">
+                                    Subcategory
+                                </label>
+                                <select id="subcategory" name="subcategory" class="form-select">
+                                    <option value="">Select Subcategory</option>
+                                    <!-- Options will be populated by JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label class="form-label" for="color">
+                                    Primary Color <span>*</span>
+                                </label>
+                                <div class="color-input-wrapper">
+                                    <input type="text" id="color" name="color" class="form-input" 
+                                           value="{{ item.color }}" placeholder="e.g., Blue" required>
+                                    <input type="color" id="colorPicker" class="color-picker" value="#cccccc">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="secondary_color">
+                                    Secondary Color(s)
+                                </label>
+                                <input type="text" id="secondary_color" name="secondary_color" 
+                                       class="form-input" value="{{ item.secondary_color or '' }}" placeholder="e.g., Pink details, Black stripes">
+                            </div>
+                        </div>
+
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label class="form-label" for="pattern">
+                                    Pattern
+                                </label>
+                                <select id="pattern" name="pattern" class="form-select">
+                                    <option value="">Select Pattern</option>
+                                    {% set patterns = ['solid', 'striped', 'checkered', 'floral', 'polka_dot', 'printed', 'other'] %}
+                                    {% for p in patterns %}
+                                    <option value="{{ p }}" {% if item.pattern == p %}selected{% endif %}>{{ p|title|replace('_', ' ') }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="material">
+                                    Material
+                                </label>
+                                <select id="material" name="material" class="form-select">
+                                    <option value="">Select Material</option>
+                                    {% set materials = ['cotton', 'polyester', 'wool', 'silk', 'linen', 'denim', 'leather', 'other'] %}
+                                    {% for m in materials %}
+                                    <option value="{{ m }}" {% if item.material == m %}selected{% endif %}>{{ m|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label class="form-label" for="season">
+                                    Season
+                                </label>
+                                <select id="season" name="season" class="form-select">
+                                    <option value="">Select Season</option>
+                                    {% set seasons = ['spring', 'summer', 'fall', 'winter', 'all_season'] %}
+                                    {% for s in seasons %}
+                                    <option value="{{ s }}" {% if item.season == s %}selected{% endif %}>{{ s|title|replace('_', ' ') }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="occasion">
+                                    Occasion
+                                </label>
+                                <select id="occasion" name="occasion" class="form-select">
+                                    <option value="">Select Occasion</option>
+                                    {% for occ in occasions %}
+                                    <option value="{{ occ }}" {% if item.occasion == occ %}selected{% endif %}>{{ occ|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="notes">
+                                    Notes
+                                </label>
+                                <textarea id="notes" name="notes" class="form-textarea" 
+                                          rows="3" placeholder="Any additional notes...">{{ item.notes or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label class="form-check">
+                                <input type="checkbox" name="is_favorite" class="form-check-input" {% if item.is_favorite %}checked{% endif %}>
+                                <span><i class="fas fa-heart"></i> Mark as favorite</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('wardrobe.view_item', item_id=item.id) }}" class="btn btn-outline">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg btn-3d">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Reusing styles from add.html */
+.edit-item-page { padding-bottom: var(--space-3xl); }
+.container { max-width: 1000px; margin: 0 auto; padding: 0 var(--space-xl); }
+.page-header-small { padding: var(--space-xl) 0; }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--text-secondary); margin-bottom: var(--space-md); transition: var(--transition-fast); }
+.back-link:hover { color: var(--primary-light); }
+.page-header-small h1 { font-family: var(--font-display); font-size: 2rem; margin-bottom: var(--space-xs); }
+.page-header-small p { color: var(--text-secondary); }
+.form-card { padding: var(--space-2xl); }
+.form-grid { display: grid; grid-template-columns: 300px 1fr; gap: var(--space-2xl); }
+.image-section { display: flex; flex-direction: column; }
+.section-label { font-weight: 600; margin-bottom: var(--space-md); display: block; }
+.image-upload { position: relative; flex: 1; min-height: 350px; border: 2px dashed var(--border-glass); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: var(--transition-normal); }
+.image-upload:hover { border-color: var(--primary-light); background: rgba(139, 92, 246, 0.05); }
+.upload-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-xl); }
+.upload-placeholder i { font-size: 3rem; color: var(--primary-light); margin-bottom: var(--space-md); }
+.upload-placeholder p { font-weight: 500; margin-bottom: var(--space-xs); }
+.upload-placeholder span { font-size: 0.875rem; color: var(--text-muted); }
+.image-preview { position: absolute; inset: 0; }
+.image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.remove-image { position: absolute; top: var(--space-sm); right: var(--space-sm); width: 36px; height: 36px; background: rgba(239, 68, 68, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; transition: var(--transition-fast); }
+.remove-image:hover { background: #dc2626; transform: scale(1.1); }
+.details-section { display: flex; flex-direction: column; gap: var(--space-lg); }
+.form-row { display: flex; flex-direction: column; gap: var(--space-md); }
+.form-row.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.color-input-wrapper { position: relative; display: flex; align-items: center; }
+.color-input-wrapper .form-input { padding-right: 50px; }
+.color-picker { position: absolute; right: var(--space-sm); width: 32px; height: 32px; border: none; border-radius: var(--radius-sm); cursor: pointer; background: none; }
+.color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.color-picker::-webkit-color-swatch { border: 1px solid var(--border-glass); border-radius: var(--radius-sm); }
+.form-actions { display: flex; justify-content: flex-end; gap: var(--space-md); margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--border-glass); }
+
+@media (max-width: 900px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .image-upload { min-height: 250px; }
+}
+
+@media (max-width: 600px) {
+    .form-row.two-col { grid-template-columns: 1fr; }
+    .form-card { padding: var(--space-lg); }
+    .form-actions { flex-direction: column; }
+    .form-actions .btn { width: 100%; }
+}
+</style>
+
+<script>
+// Image upload handling
+const imageUpload = document.getElementById('imageUpload');
+const imageInput = document.getElementById('imageInput');
+const cameraInput = document.getElementById('cameraInput');
+const btnUpload = document.getElementById('btnUpload');
+const btnCamera = document.getElementById('btnCamera');
+const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const imagePreview = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+const removeImage = document.getElementById('removeImage');
+
+if (btnUpload) {
+    btnUpload.addEventListener('click', (e) => {
+        e.stopPropagation();
+        imageInput.click();
+    });
+}
+
+if (btnCamera) {
+    btnCamera.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cameraInput.click();
+    });
+}
+
+const handleFileSelect = (e) => {
+    if (e.target.files.length) {
+        if (e.target === imageInput) cameraInput.value = '';
+        if (e.target === cameraInput) imageInput.value = '';
+        handleImage(e.target.files[0]);
+    }
+};
+
+imageInput.addEventListener('change', handleFileSelect);
+cameraInput.addEventListener('change', handleFileSelect);
+
+function handleImage(file) {
+    if (!file.type.startsWith('image/')) {
+        alert('Please upload an image file');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        uploadPlaceholder.classList.add('hidden');
+        imagePreview.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+removeImage.addEventListener('click', (e) => {
+    e.stopPropagation();
+    imageInput.value = '';
+    // If there was an original image, keep it unless replaced or let the backend handle it
+    // For now, if they click remove, we just clear the input and hide preview if it's a NEW upload
+    // In edit mode, hidden preview might be confusing if they just want to cancel the new choice
+    // Let's just reset to original if available
+    {% if item.image_url %}
+    previewImg.src = "{{ item.get_image_path() }}";
+    // We don't hide because there IS an image
+    {% else %}
+    previewImg.src = '';
+    uploadPlaceholder.classList.remove('hidden');
+    imagePreview.classList.add('hidden');
+    {% endif %}
+});
+
+// Subcategory handling
+const categorySelect = document.getElementById('category');
+const subcategorySelect = document.getElementById('subcategory');
+
+const subcategories = {
+    'tops': ['t-shirt', 'shirt', 'blouse', 'sweater', 'hoodie', 'tank_top', 'crop_top', 'polo'],
+    'bottoms': ['jeans', 'pants', 'shorts', 'skirt', 'trousers', 'leggings', 'cargo_pants'],
+    'outerwear': ['jacket', 'coat', 'blazer', 'cardigan', 'vest', 'windbreaker'],
+    'dresses': ['dress', 'gown', 'jumpsuit', 'romper'],
+    'footwear': ['sneakers', 'boots', 'sandals', 'heels', 'flats', 'loafers', 'slippers'],
+    'accessories': ['hat', 'scarf', 'belt', 'watch', 'jewelry', 'bag', 'sunglasses', 'gloves']
+};
+
+function updateSubcategories(selectedCategory, currentSubcategory = null) {
+    subcategorySelect.innerHTML = '<option value="">Select Subcategory</option>';
+    
+    if (subcategories[selectedCategory]) {
+        subcategories[selectedCategory].forEach(sub => {
+            const option = document.createElement('option');
+            option.value = sub;
+            option.textContent = sub.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            if (sub === currentSubcategory) {
+                option.selected = true;
+            }
+            subcategorySelect.appendChild(option);
+        });
+    }
+}
+
+categorySelect.addEventListener('change', function() {
+    updateSubcategories(this.value);
+});
+
+// Initialize subcategories
+updateSubcategories("{{ item.category }}", "{{ item.subcategory or '' }}");
+
+// Color picker sync
+const colorInput = document.getElementById('color');
+const colorPicker = document.getElementById('colorPicker');
+function syncColor(input, picker) {
+    picker.addEventListener('input', () => {
+        input.value = picker.value;
+    });
+    input.addEventListener('input', () => {
+        if (/^#[0-9A-F]{6}$/i.test(input.value)) {
+            picker.value = input.value;
+        }
+    });
+    
+    // Initial sync
+    if (/^#[0-9A-F]{6}$/i.test(input.value)) {
+        picker.value = input.value;
+    }
+}
+
+syncColor(colorInput, colorPicker);
+</script>
+{% endblock %}

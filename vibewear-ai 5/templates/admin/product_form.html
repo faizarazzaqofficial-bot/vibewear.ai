@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ 'Edit Product' if product else 'New Product' }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin.products') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Products
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="POST" action="{% if product %}{{ url_for('admin.product_edit', id=product.id) }}{% else %}{{ url_for('admin.product_new') }}{% endif %}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-bold">Product Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ product.name if product else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ product.description if product else '' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label fw-bold">Price ($)</label>
+                            <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ product.price if product else '0.00' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="stock" class="form-label fw-bold">Stock Quantity</label>
+                            <input type="number" class="form-control" id="stock" name="stock" value="{{ product.stock if product else '0' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label fw-bold">Category</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Select a category</option>
+                                <option value="tops" {% if product and product.category == 'tops' %}selected{% endif %}>Tops</option>
+                                <option value="bottoms" {% if product and product.category == 'bottoms' %}selected{% endif %}>Bottoms</option>
+                                <option value="outerwear" {% if product and product.category == 'outerwear' %}selected{% endif %}>Outerwear</option>
+                                <option value="dresses" {% if product and product.category == 'dresses' %}selected{% endif %}>Dresses</option>
+                                <option value="footwear" {% if product and product.category == 'footwear' %}selected{% endif %}>Footwear</option>
+                                <option value="accessories" {% if product and product.category == 'accessories' %}selected{% endif %}>Accessories</option>
+                                <option value="activewear" {% if product and product.category == 'activewear' %}selected{% endif %}>Activewear</option>
+                                <option value="sleepwear" {% if product and product.category == 'sleepwear' %}selected{% endif %}>Sleepwear</option>
+                                <option value="swimwear" {% if product and product.category == 'swimwear' %}selected{% endif %}>Swimwear</option>
+                                <option value="suits" {% if product and product.category == 'suits' %}selected{% endif %}>Suits</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="subcategory" class="form-label fw-bold">Subcategory</label>
+                            <input type="text" class="form-control" id="subcategory" name="subcategory" value="{{ product.subcategory if product else '' }}" placeholder="e.g. t-shirt, jeans, jacket">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="image" class="form-label fw-bold">Upload Product Image</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                        <div class="form-text">Upload an image from your computer. This will override the Image URL if both are provided.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted d-block text-center fw-bold">OR</label>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="image_url" class="form-label fw-bold">Image URL</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" value="{{ product.image_url if product else '' }}" placeholder="https://example.com/image.jpg">
+                        <div class="form-text">Provide a direct link to the product image.</div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i> {{ 'Save Changes' if product else 'Create Product' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

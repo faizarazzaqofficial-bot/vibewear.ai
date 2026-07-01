@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="shop-page" style="background: #F1E9E9; min-height: 100vh; padding-bottom: 4rem;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
+        
+        <!-- Cart Floating Button -->
+        <div style="position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+            <a href="{{ url_for('shop.view_cart') }}" style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: #E491C9; color: #15173D; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-decoration: none; position: relative; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                <i class="fas fa-shopping-cart" style="font-size: 1.5rem;"></i>
+                {% if cart_count > 0 %}
+                <span style="position: absolute; top: -5px; right: -5px; background: #15173D; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;">
+                    {{ cart_count }}
+                </span>
+                {% endif %}
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header" style="padding: 4rem 0 2.5rem; text-align: center;">
+            <h1 class="page-title" style="color: #15173D; font-weight: 800; font-size: 3rem; margin-bottom: 0.5rem;">Shop the Vibe</h1>
+            <p class="page-subtitle" style="color: #5a5a7a; font-size: 1.1rem;">Curated fashion recommendations and native products for your wardrobe.</p>
+        </div>
+
+        <!-- Quick Links (Categories) -->
+        <section class="quick-links-section" style="margin-bottom: 3rem;">
+            <div class="quick-links-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem;">
+                {% for category in categories %}
+                <a href="{{ url_for('shop.category', category=category) }}" class="category-card" style="background: #ffffff; padding: 1.5rem; border-radius: 12px; text-align: center; text-decoration: none; box-shadow: 0 4px 12px rgba(21, 23, 61, 0.05); transition: all 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.backgroundColor='#E491C9'" onmouseout="this.style.transform='translateY(0)'; this.style.backgroundColor='#ffffff'">
+                    <div class="category-icon" style="color: #15173D; font-size: 1.5rem; margin-bottom: 0.75rem;">
+                        {% if category == 'tops' %}<i class="fas fa-tshirt"></i>
+                        {% elif category == 'bottoms' %}<i class="fas fa-socks"></i>
+                        {% elif category == 'outerwear' %}<i class="fas fa-user-tie"></i>
+                        {% elif category == 'footwear' %}<i class="fas fa-shoe-prints"></i>
+                        {% elif category == 'dresses' %}<i class="fas fa-female"></i>
+                        {% else %}<i class="fas fa-box"></i>{% endif %}
+                    </div>
+                    <h3 style="color: #15173D; font-size: 0.9rem; font-weight: 700; margin-bottom: 2px;">{{ category|title }}</h3>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- AI Suggested Pending Links (Backward Comp) -->
+        {% if links_by_category %}
+        <section class="pending-section" style="margin-bottom: 4rem;">
+            <div style="margin-bottom: 1.5rem; border-left: 4px solid #E491C9; padding-left: 1rem;">
+                <h2 style="color: #15173D; font-size: 1.5rem; font-weight: 800; margin-bottom: 2px;">AI Recommendations</h2>
+                <p style="color: #5a5a7a; font-size: 0.9rem;">Items suggested to complete your outfits</p>
+            </div>
+            
+            <div class="pending-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+                {% for category, links in links_by_category.items() %}
+                <div class="pending-category-card" style="background: #ffffff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1.5px solid #F1E9E9;">
+                        <h3 style="color: #15173D; font-weight: 700;">{{ category|title }}</h3>
+                        <span style="background: #F1E9E9; color: #15173D; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 20px;">{{ links|length }}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% for link in links %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #F1E9E9; border-radius: 10px;">
+                            <div>
+                                <div style="color: #15173D; font-weight: 700; font-size: 0.9rem;">{{ link.item_name }}</div>
+                                <div style="color: #5a5a7a; font-size: 0.75rem;">From: {{ link.outfit.name }}</div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <a href="{{ url_for('shop.redirect_to_store', url=link.url, item=link.item_name) }}" style="background: #15173D; color: #ffffff; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none;"><i class="fas fa-search" style="font-size: 0.8rem;"></i></a>
+                                <button onclick="markPurchased({{ link.id }})" style="background: #E491C9; color: #15173D; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer;"><i class="fas fa-check" style="font-size: 0.8rem;"></i></button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Featured Products -->
+        <section class="popular-section" style="margin-bottom: 4rem;">
+            <div style="margin-bottom: 1.5rem; border-left: 4px solid #E491C9; padding-left: 1rem;">
+                <h2 style="color: #15173D; font-size: 1.5rem; font-weight: 800; margin-bottom: 2px;">Featured Products</h2>
+                <p style="color: #5a5a7a; font-size: 0.9rem;">New arrivals and trending styles in our store</p>
+            </div>
+            
+            <div class="popular-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem;">
+                {% for product in featured_products %}
+                <div class="popular-card" style="background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                    {% if product.image_url %}
+                    <div style="height: 200px; background-image: url('{{ product.image_url }}'); background-size: cover; background-position: center;"></div>
+                    {% else %}
+                    <div style="height: 200px; background: #15173D; display: flex; align-items: center; justify-content: center; color: #E491C9; font-size: 3rem;">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    {% endif %}
+                    <div style="padding: 1.25rem;">
+                        <span style="color: #E491C9; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">{{ product.category }}</span>
+                        <h4 style="color: #15173D; font-weight: 700; font-size: 1.1rem; margin: 5px 0;">{{ product.name }}</h4>
+                        <div style="color: #5a5a7a; font-weight: 600; margin-bottom: 15px;">${{ "%.2f"|format(product.price) }}</div>
+                        <a href="{{ url_for('shop.product_detail', id=product.id) }}" style="display: block; text-align: center; background: #15173D; color: #F1E9E9; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.backgroundColor='#15173D'; this.style.color='#F1E9E9'">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #5a5a7a;">
+                    <i class="fas fa-box-open fa-3x mb-3"></i>
+                    <p>No products available yet. Check back soon!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Search Bar -->
+        <section class="search-section" style="text-align: center; padding: 2rem 0 4rem;">
+            <div style="background: #ffffff; padding: 3rem; border-radius: 24px; box-shadow: 0 10px 40px rgba(21, 23, 61, 0.05); max-width: 700px; margin: 0 auto;">
+                <h3 style="color: #15173D; font-size: 1.8rem; font-weight: 800; margin-bottom: 1.5rem;">Find What You Need</h3>
+                <form action="{{ url_for('shop.search') }}" method="GET" style="display: flex; gap: 10px;">
+                    <input type="text" name="q" placeholder="Search products, categories..." style="flex: 1; padding: 14px 20px; border-radius: 12px; border: 1.5px solid #e0d4d4; background: #F1E9E9; color: #15173D; outline: none;">
+                    <button type="submit" style="background: #15173D; color: #F1E9E9; border: none; padding: 0 25px; border-radius: 12px; font-weight: 700; cursor: pointer;">Search</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+async function markPurchased(linkId) {
+    try {
+        const response = await fetch(`/shop/link/${linkId}/mark-purchased`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await response.json();
+        if (data.success) {
+            location.reload();
+        }
+    } catch (error) { console.error('Error:', error); }
+}
+</script>
+{% endblock %}

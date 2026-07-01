@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}VibeWear AI - Intelligent Fashion Recommendation{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-3d" style="background: linear-gradient(180deg, #15173D 0%, #1e2154 100%); min-height: 90vh; padding: 6rem 2rem;">
+    <div class="hero-3d-shapes">
+        <div class="shape-3d shape-3d-1" style="background: var(--color-accent); opacity: 0.1;"></div>
+        <div class="shape-3d shape-3d-2" style="background: var(--color-accent); opacity: 0.05;"></div>
+    </div>
+    
+    <div class="container" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center; max-width: 1300px; margin: 0 auto; position: relative; z-index: 2;">
+        <div class="hero-content" style="text-align: left;">
+            <p class="fade-in-up stagger-1" style="color: #E491C9; font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; letter-spacing: 1px; text-transform: uppercase;">The Future of Fashion</p>
+            <h1 class="hero-3d-title fade-in-up stagger-1" style="color: #ffffff; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; margin-bottom: 1.5rem; line-height: 1.1;">
+                Style Smarter with <span style="color: #E491C9;">AI Power</span>
+            </h1>
+            <p class="hero-3d-subtitle fade-in-up stagger-2" style="color: #F1E9E9; opacity: 0.85; font-size: 1.2rem; margin-bottom: 2.5rem; max-width: 600px;">
+                VibeWear AI analyzes your wardrobe, the weather, and the occasion to suggest the perfect outfit every single day. Elevate your look effortlessly.
+            </p>
+            <div class="hero-3d-cta fade-in-up stagger-3" style="display: flex; gap: 1.5rem; justify-content: flex-start;">
+                <a href="{{ url_for('auth.register') }}" class="btn" style="background: #E491C9; color: #15173D; font-weight: 700; padding: 16px 32px; border-radius: 8px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(228, 145, 201, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.backgroundColor='#d67db5'" onmouseout="this.style.transform='translateY(0)'; this.style.backgroundColor='#E491C9'">
+                    Start Styling for Free
+                </a>
+                <a href="{{ url_for('main.features') }}" class="btn" style="border: 2px solid #F1E9E9; color: #F1E9E9; background: transparent; font-weight: 600; padding: 14px 30px; border-radius: 8px; transition: all 0.3s;" onmouseover="this.style.background='rgba(241, 233, 233, 0.1)'" onmouseout="this.style.background='transparent'">
+                    See How It Works
+                </a>
+            </div>
+        </div>
+        <div class="hero-image-container fade-in-right stagger-2" style="position: relative;">
+            <div class="hero-image-wrapper" style="border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid rgba(228, 145, 201, 0.3);">
+                <img src="{{ url_for('static', filename='images/hero_ai.png') }}" alt="VibeWear AI Fashion" style="width: 100%; height: auto; display: block; aspect-ratio: 4/5; object-fit: cover;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(21, 23, 61, 0.4) 0%, transparent 100%); pointer-events: none;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header reveal">
+            <h2 class="section-title">Why Choose <span class="text-gradient">VibeWear AI</span>?</h2>
+            <p class="section-subtitle">Discover the future of fashion with our intelligent features</p>
+        </div>
+        
+        <div class="features-grid" data-stagger="0.15" data-stagger-animation="fadeInUp">
+            <div class="feature-card-3d" data-stagger-item>
+                <div class="feature-icon-3d">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="feature-title-3d">AI-Powered Recommendations</h3>
+                <p class="feature-desc-3d">Our intelligent algorithm analyzes your wardrobe and suggests perfect outfit combinations based on color theory and style principles.</p>
+            </div>
+            
+            <div class="feature-card-3d" data-stagger-item>
+                <div class="feature-icon-3d" style="background: var(--gradient-secondary);">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <h3 class="feature-title-3d">Weather-Aware Styling</h3>
+                <p class="feature-desc-3d">Get outfit suggestions that match the current weather conditions. Never be underdressed or overdressed again.</p>
+            </div>
+            
+            <div class="feature-card-3d" data-stagger-item>
+                <div class="feature-icon-3d" style="background: var(--gradient-accent);">
+                    <i class="fas fa-wardrobe"></i>
+                </div>
+                <h3 class="feature-title-3d">Virtual Wardrobe</h3>
+                <p class="feature-desc-3d">Upload and organize all your clothing items in one place. Track what you wear and discover forgotten pieces.</p>
+            </div>
+            
+            <div class="feature-card-3d" data-stagger-item>
+                <div class="feature-icon-3d" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <h3 class="feature-title-3d">Smart Shopping</h3>
+                <p class="feature-desc-3d">Get suggestions for missing pieces to complete your wardrobe. Direct links to purchase recommended items.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+    <div class="container">
+        <div class="section-header reveal">
+            <h2 class="section-title">How It <span class="text-gradient">Works</span></h2>
+            <p class="section-subtitle">Get started in three simple steps</p>
+        </div>
+        
+        <div class="steps-grid">
+            <div class="step-card reveal-left">
+                <div class="step-number">01</div>
+                <div class="step-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>Create Your Account</h3>
+                <p>Sign up for free and set up your style preferences to personalize your experience.</p>
+            </div>
+            
+            <div class="step-connector">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="step-card reveal-scale">
+                <div class="step-number">02</div>
+                <div class="step-icon">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <h3>Build Your Wardrobe</h3>
+                <p>Upload photos of your clothing items and organize them by category, color, and occasion.</p>
+            </div>
+            
+            <div class="step-connector">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="step-card reveal-right">
+                <div class="step-number">03</div>
+                <div class="step-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3>Get Recommendations</h3>
+                <p>Let our AI generate perfect outfit combinations for any occasion and weather condition.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card-3d reveal">
+                <div class="stat-number" data-counter="50000" data-suffix="+">0</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card-3d reveal">
+                <div class="stat-number" data-counter="1000000" data-suffix="+">0</div>
+                <div class="stat-label">Outfits Generated</div>
+            </div>
+            <div class="stat-card-3d reveal">
+                <div class="stat-number" data-counter="98" data-suffix="%">0</div>
+                <div class="stat-label">Satisfaction Rate</div>
+            </div>
+            <div class="stat-card-3d reveal">
+                <div class="stat-number" data-counter="5000000" data-suffix="+">0</div>
+                <div class="stat-label">Items Cataloged</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card glass-card-3d reveal-scale">
+            <h2>Ready to Transform Your Style?</h2>
+            <p>Join thousands of fashion enthusiasts who trust VibeWear AI for their daily outfit decisions.</p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg btn-3d">
+                    <i class="fas fa-rocket"></i>
+                    Start for Free
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Already a Member?
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Hero Section */
+.hero-3d {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: var(--space-2xl);
+}
+
+.hero-3d-content {
+    text-align: center;
+    max-width: 800px;
+    z-index: 2;
+}
+
+.hero-3d-title {
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 800;
+    margin-bottom: var(--space-lg);
+    line-height: 1.1;
+}
+
+.hero-3d-subtitle {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2xl);
+}
+
+.hero-3d-cta {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Features Section */
+.features-section {
+    padding: var(--space-3xl) var(--space-xl);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: var(--space-md);
+}
+
+.section-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-xl);
+}
+
+/* How It Works */
+.how-it-works {
+    padding: var(--space-3xl) var(--space-xl);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.steps-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xl);
+    flex-wrap: wrap;
+}
+
+.step-card {
+    text-align: center;
+    max-width: 280px;
+    padding: var(--space-xl);
+}
+
+.step-number {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0.3;
+    line-height: 1;
+    margin-bottom: var(--space-md);
+}
+
+.step-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto var(--space-lg);
+    color: var(--primary-light);
+}
+
+.step-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--space-sm);
+}
+
+.step-card p {
+    color: var(--text-secondary);
+}
+
+.step-connector {
+    color: var(--primary-light);
+    font-size: 1.5rem;
+    opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+    .step-connector {
+        transform: rotate(90deg);
+    }
+}
+
+/* Stats Section */
+.stats-section {
+    padding: var(--space-3xl) var(--space-xl);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-xl);
+}
+
+/* CTA Section */
+.cta-section {
+    padding: var(--space-3xl) var(--space-xl);
+}
+
+.cta-card {
+    text-align: center;
+    padding: var(--space-3xl);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.cta-card h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+}
+
+.cta-card p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+}
+
+.cta-buttons {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+</style>
+{% endblock %}

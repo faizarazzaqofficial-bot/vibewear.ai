@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }} - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="item-detail-page">
+    <div class="container">
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumb reveal">
+            <a href="{{ url_for('wardrobe.index') }}">Wardrobe</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ item.name }}</span>
+        </nav>
+
+        <div class="detail-grid">
+            <!-- Left: Image Section -->
+            <div class="image-column reveal">
+                <div class="item-image-card glass-card">
+                    <img src="{{ item.get_image_path() }}" alt="{{ item.name }}" id="itemImage">
+                    
+                    {% if item.is_favorite %}
+                    <div class="favorite-badge">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="image-actions">
+                    <button type="button" class="btn btn-secondary toggle-fav-btn {% if item.is_favorite %}active{% endif %}" 
+                            data-item-id="{{ item.id }}">
+                        <i class="{% if item.is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
+                        {{ 'Favorited' if item.is_favorite else 'Add to Favorites' }}
+                    </button>
+                    <button type="button" class="btn btn-primary btn-3d mark-worn-btn" data-item-id="{{ item.id }}">
+                        <i class="fas fa-check-circle"></i>
+                        Mark as Worn Today
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Info Section -->
+            <div class="info-column reveal">
+                <div class="info-card glass-card">
+                    <div class="item-header">
+                        <span class="category-tag">{{ item.category|title }}</span>
+                        <h1 class="item-title">{{ item.name }}</h1>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <span class="stat-label">Wear Count</span>
+                            <span class="stat-value" id="wearCount">{{ item.wear_count }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Last Worn</span>
+                            <span class="stat-value" id="lastWorn">
+                                {{ item.last_worn.strftime('%B %d, %Y') if item.last_worn else 'Never' }}
+                            </span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Added On</span>
+                            <span class="stat-value">{{ item.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="details-section">
+                        <h3 class="section-title">Attributes</h3>
+                        <div class="attributes-grid">
+                            <div class="attr-item">
+                                <span class="attr-label">Primary Color</span>
+                                <div class="attr-value color-value">
+                                    <span class="color-dot" style="background-color: {{ item.color }}"></span>
+                                    {{ item.color|title }}
+                                </div>
+                            </div>
+                            {% if item.secondary_color %}
+                            <div class="attr-item">
+                                <span class="attr-label">Secondary Color</span>
+                                <div class="attr-value color-value">
+                                    <span class="color-dot" style="background-color: {{ item.secondary_color }}"></span>
+                                    {{ item.secondary_color|title }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if item.subcategory %}
+                            <div class="attr-item">
+                                <span class="attr-label">Subcategory</span>
+                                <span class="attr-value">{{ item.subcategory|title }}</span>
+                            </div>
+                            {% endif %}
+                            {% if item.material %}
+                            <div class="attr-item">
+                                <span class="attr-label">Material</span>
+                                <span class="attr-value">{{ item.material|title }}</span>
+                            </div>
+                            {% endif %}
+                            {% if item.pattern %}
+                            <div class="attr-item">
+                                <span class="attr-label">Pattern</span>
+                                <span class="attr-value">{{ item.pattern|title }}</span>
+                            </div>
+                            {% endif %}
+                            {% if item.season %}
+                            <div class="attr-item">
+                                <span class="attr-label">Season</span>
+                                <span class="attr-value">{{ item.season|title }}</span>
+                            </div>
+                            {% endif %}
+                            {% if item.occasion %}
+                            <div class="attr-item">
+                                <span class="attr-label">Ideal Occasion</span>
+                                <span class="attr-value">{{ item.occasion|title }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if item.notes %}
+                    <div class="details-section">
+                        <h3 class="section-title">Notes</h3>
+                        <p class="item-notes">{{ item.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="danger-zone">
+                        <div class="zone-actions">
+                            <a href="{{ url_for('wardrobe.edit_item', item_id=item.id) }}" class="btn btn-secondary">
+                                <i class="fas fa-edit"></i>
+                                Edit Details
+                            </a>
+                            <form action="{{ url_for('wardrobe.delete_item', item_id=item.id) }}" method="POST" 
+                                  onsubmit="return confirm('Are you sure you want to remove this item from your wardrobe? This action cannot be undone.');">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash-alt"></i>
+                                    Delete Item
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.item-detail-page {
+    padding: var(--space-xl) 0 var(--space-3xl);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.breadcrumb a:hover {
+    color: var(--primary-light);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: var(--space-2xl);
+    align-items: start;
+}
+
+/* Image Column */
+.item-image-card {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+
+.item-image-card img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.favorite-badge {
+    position: absolute;
+    top: var(--space-lg);
+    right: var(--space-lg);
+    width: 50px;
+    height: 50px;
+    background: var(--secondary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+}
+
+.image-actions {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
+}
+
+.image-actions .btn {
+    flex: 1;
+}
+
+/* Info Column */
+.info-card {
+    padding: var(--space-2xl);
+    height: 100%;
+}
+
+.item-header {
+    margin-bottom: var(--space-xl);
+}
+
+.category-tag {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-md);
+    background: rgba(139, 92, 246, 0.2);
+    color: var(--primary-light);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: var(--space-sm);
+}
+
+.item-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.stats-row {
+    display: flex;
+    gap: var(--space-2xl);
+    padding: var(--space-lg);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-2xl);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-xs);
+}
+
+.stat-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: var(--space-lg);
+    color: var(--text-secondary);
+}
+
+.attributes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-xl);
+    margin-bottom: var(--space-2xl);
+}
+
+.attr-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.attr-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.attr-value {
+    font-weight: 500;
+}
+
+.color-value {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.color-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.item-notes {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    background: rgba(255,255,255,0.02);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-2xl);
+}
+
+.danger-zone {
+    margin-top: auto;
+    padding-top: var(--space-2xl);
+    border-top: 1px solid var(--border-glass);
+}
+
+.zone-actions {
+    display: flex;
+    gap: var(--space-md);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .item-image-card {
+        height: 500px;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-row {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .attributes-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .zone-actions {
+        flex-direction: column;
+    }
+    
+    .zone-actions .btn, .zone-actions form, .zone-actions form .btn {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Toggle favorite
+    const favBtn = document.querySelector('.toggle-fav-btn');
+    if (favBtn) {
+        favBtn.addEventListener('click', async function() {
+            const itemId = this.dataset.itemId;
+            const icon = this.querySelector('i');
+            
+            try {
+                const response = await fetch(`/wardrobe/item/${itemId}/toggle-favorite`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.classList.toggle('active');
+                    icon.classList.toggle('fas');
+                    icon.classList.toggle('far');
+                    
+                    if (data.is_favorite) {
+                        this.innerHTML = '<i class="fas fa-heart"></i> Favorited';
+                    } else {
+                        this.innerHTML = '<i class="far fa-heart"></i> Add to Favorites';
+                    }
+                    
+                    if (window.VibeWear && window.VibeWear.showNotification) {
+                        window.VibeWear.showNotification(data.message, 'success');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    }
+
+    // Mark as worn
+    const wornBtn = document.querySelector('.mark-worn-btn');
+    if (wornBtn) {
+        wornBtn.addEventListener('click', async function() {
+            const itemId = this.dataset.itemId;
+            
+            try {
+                const response = await fetch(`/wardrobe/item/${itemId}/mark-worn`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('wearCount').textContent = data.wear_count;
+                    document.getElementById('lastWorn').textContent = data.last_worn;
+                    
+                    if (window.VibeWear && window.VibeWear.showNotification) {
+                        window.VibeWear.showNotification(data.message, 'success');
+                    }
+                    
+                    // Simple animation
+                    const countEl = document.getElementById('wearCount');
+                    countEl.style.transform = 'scale(1.5)';
+                    countEl.style.color = 'var(--accent)';
+                    setTimeout(() => {
+                        countEl.style.transform = 'scale(1)';
+                        countEl.style.color = 'var(--text-primary)';
+                    }, 300);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

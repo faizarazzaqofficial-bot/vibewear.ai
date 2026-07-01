@@ -1,0 +1,8 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#15173D"/>
+  <g transform="translate(160, 80) scale(4)">
+    <path d="M12 7c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="#E491C9"/>
+    <path d="M19 19V5c0-1.1-.9-2-2-2h-3.5C13.2 1 12.6 1 12 1s-1.2 0-1.5 2H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2zM12 3c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm5 16H7V5h2v1h6V5h2v14z" fill="#E491C9"/>
+  </g>
+  <text x="200" y="240" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#F1E9E9" text-anchor="middle">VibeWear</text>
+</svg>

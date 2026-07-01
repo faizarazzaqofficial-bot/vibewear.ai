@@ -1,0 +1,503 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Item - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="add-item-page" style="background: #F1E9E9; min-height: 100vh; padding: 3rem 0;">
+    <div class="container" style="max-width: 900px; margin: 0 auto; padding: 0 1.5rem;">
+        <!-- Page Header -->
+        <div class="page-header-small" style="margin-bottom: 2rem;">
+            <a href="{{ url_for('wardrobe.index') }}" class="back-link" style="color: #E491C9; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">
+                <i class="fas fa-arrow-left"></i> Back to Gallery
+            </a>
+            <h1 style="color: #15173D; font-weight: 800; font-size: 2.2rem; margin-bottom: 0.5rem;">Add New Item</h1>
+            <p style="color: #5a5a7a;">Fill in the details to expand your virtual wardrobe.</p>
+        </div>
+
+        <!-- Form -->
+        <div class="form-card" style="background: #ffffff; border-radius: 20px; padding: 3rem; box-shadow: 0 15px 40px rgba(21, 23, 61, 0.08);">
+            <form method="POST" action="{{ url_for('wardrobe.add_item') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem;">
+                    <!-- Image Upload -->
+                    <div class="form-section image-section">
+                        <label class="section-label" style="display: block; color: #15173D; font-weight: 700; margin-bottom: 1rem;">Item Photo</label>
+                        <div class="image-upload" id="imageUpload" style="border: 2px dashed #e0d4d4; border-radius: 12px; height: 350px; display: flex; align-items: center; justify-content: center; background: #F1E9E9; position: relative; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.borderColor='#E491C9'; this.style.background='rgba(228, 145, 201, 0.05)'" onmouseout="this.style.borderColor='#e0d4d4'; this.style.background='#F1E9E9'">
+                            <input type="file" name="image" id="imageInput" accept="image/*" style="display: none;">
+                            <input type="file" name="camera_image" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
+                            <div class="upload-placeholder" id="uploadPlaceholder" style="text-align: center; width: 100%;">
+                                <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem;">
+                                    <div id="btnUpload" style="padding: 1rem; border-radius: 12px; background: rgba(21, 23, 61, 0.05); transition: all 0.3s;" onmouseover="this.style.background='rgba(228, 145, 201, 0.1)'" onmouseout="this.style.background='rgba(21, 23, 61, 0.05)'">
+                                        <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: #E491C9; margin-bottom: 0.5rem;"></i>
+                                        <p style="color: #15173D; font-weight: 600; font-size: 0.9rem;">Upload File</p>
+                                    </div>
+                                    <div id="btnCamera" style="padding: 1rem; border-radius: 12px; background: rgba(21, 23, 61, 0.05); transition: all 0.3s;" onmouseover="this.style.background='rgba(228, 145, 201, 0.1)'" onmouseout="this.style.background='rgba(21, 23, 61, 0.05)'">
+                                        <i class="fas fa-camera" style="font-size: 2.5rem; color: #E491C9; margin-bottom: 0.5rem;"></i>
+                                        <p style="color: #15173D; font-weight: 600; font-size: 0.9rem;">Take Photo</p>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.8rem; color: #5a5a7a;">JPG, PNG or WEBP</span>
+                            </div>
+                            <div class="image-preview" id="imagePreview" style="position: absolute; width: 100%; height: 100%; display: none;">
+                                <img src="" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+                                <button type="button" class="remove-image" id="removeImage" style="position: absolute; top: 10px; right: 10px; background: #ff4d4d; color: #ffffff; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="form-section details-section" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Item Name <span style="color: #ff4d4d;">*</span></label>
+                            <input type="text" id="name" name="name" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none; transition: all 0.3s;" placeholder="e.g., White Linen Shirt" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Category <span style="color: #ff4d4d;">*</span></label>
+                                <select id="category" name="category" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;" required>
+                                    <option value="">Select</option>
+                                    {% for cat, subcats in categories.items() %}
+                                    <option value="{{ cat }}">{{ cat|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Subcategory</label>
+                                <select id="subcategory" name="subcategory" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;">
+                                    <option value="">Select Category First</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Primary Color <span style="color: #ff4d4d;">*</span></label>
+                                <div style="position: relative;">
+                                    <input type="text" id="color" name="color" style="width: 100%; padding: 12px 45px 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;" placeholder="e.g., White" required>
+                                    <input type="color" id="colorPicker" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 25px; height: 25px; border: none; background: none; cursor: pointer;">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Occasion</label>
+                                <select id="occasion" name="occasion" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;">
+                                    <option value="">Select Occasion</option>
+                                    {% for occ in occasions %}
+                                    <option value="{{ occ }}">{{ occ|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Secondary Color(s)</label>
+                                <input type="text" id="secondary_color" name="secondary_color" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;" placeholder="e.g., Pink details, Black stripes">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Pattern</label>
+                                <select id="pattern" name="pattern" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;">
+                                    <option value="">Select Pattern</option>
+                                    <option value="solid">Solid</option>
+                                    <option value="striped">Striped</option>
+                                    <option value="checkered">Checkered</option>
+                                    <option value="floral">Floral</option>
+                                    <option value="polka_dot">Polka Dot</option>
+                                    <option value="printed">Printed</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Material</label>
+                                <select id="material" name="material" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;">
+                                    <option value="">Select Material</option>
+                                    <option value="cotton">Cotton</option>
+                                    <option value="polyester">Polyester</option>
+                                    <option value="wool">Wool</option>
+                                    <option value="silk">Silk</option>
+                                    <option value="linen">Linen</option>
+                                    <option value="denim">Denim</option>
+                                    <option value="leather">Leather</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Season</label>
+                                <select id="season" name="season" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none;">
+                                    <option value="">Select Season</option>
+                                    <option value="spring">Spring</option>
+                                    <option value="summer">Summer</option>
+                                    <option value="fall">Fall</option>
+                                    <option value="winter">Winter</option>
+                                    <option value="all_season">All Season</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="display: block; color: #15173D; font-weight: 600; font-size: 14px; margin-bottom: 8px;">Notes</label>
+                            <textarea id="notes" name="notes" rows="3" style="width: 100%; padding: 12px 16px; background: #F1E9E9; border: 1.5px solid #e0d4d4; border-radius: 8px; color: #15173D; outline: none; resize: none;" placeholder="Any additional notes..."></textarea>
+                        </div>
+
+                        <label style="display: flex; align-items: center; gap: 8px; color: #15173D; font-weight: 600; cursor: pointer; margin-top: 0.5rem;">
+                            <input type="checkbox" name="is_favorite" style="accent-color: #E491C9; width: 18px; height: 18px;"> 
+                            <span>Mark as Favorite <i class="fas fa-heart" style="color: #E491C9; margin-left: 4px;"></i></span>
+                        </label>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="submit" style="flex: 2; background: #15173D; color: #F1E9E9; font-weight: 700; padding: 14px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.background='#15173D'; this.style.color='#F1E9E9'">
+                                <i class="fas fa-plus"></i> Add to Wardrobe
+                            </button>
+                            <a href="{{ url_for('wardrobe.index') }}" style="flex: 1; text-align: center; text-decoration: none; border: 1.5px solid #15173D; color: #15173D; font-weight: 600; padding: 12px; border-radius: 8px; transition: all 0.3s;" onmouseover="this.style.background='#F1E9E9'" onmouseout="this.style.background='transparent'">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Webcam Capture Modal -->
+<div id="webcamModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; backdrop-filter:blur(6px);">
+    <div style="background:#1a1a2e; border-radius:20px; padding:2rem; max-width:560px; width:92%; position:relative; box-shadow:0 25px 60px rgba(0,0,0,0.5);">
+        <!-- Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+            <h3 style="color:#F1E9E9; margin:0; font-size:1.2rem;">
+                <i class="fas fa-camera" style="color:#E491C9; margin-right:8px;"></i>Take Photo
+            </h3>
+            <button type="button" id="webcamClose" style="background:rgba(255,255,255,0.1); border:none; color:#F1E9E9; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.1rem; transition:all 0.3s;" onmouseover="this.style.background='rgba(228,145,201,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Video Feed -->
+        <div id="webcamVideoWrap" style="position:relative; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:4/3;">
+            <video id="webcamVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+            <!-- Viewfinder corners -->
+            <div style="position:absolute; inset:12%; pointer-events:none;">
+                <div style="position:absolute; top:0; left:0; width:24px; height:24px; border-top:3px solid #E491C9; border-left:3px solid #E491C9; border-radius:4px 0 0 0;"></div>
+                <div style="position:absolute; top:0; right:0; width:24px; height:24px; border-top:3px solid #E491C9; border-right:3px solid #E491C9; border-radius:0 4px 0 0;"></div>
+                <div style="position:absolute; bottom:0; left:0; width:24px; height:24px; border-bottom:3px solid #E491C9; border-left:3px solid #E491C9; border-radius:0 0 0 4px;"></div>
+                <div style="position:absolute; bottom:0; right:0; width:24px; height:24px; border-bottom:3px solid #E491C9; border-right:3px solid #E491C9; border-radius:0 0 4px 0;"></div>
+            </div>
+            <!-- Flash overlay -->
+            <div id="webcamFlash" style="position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity 0.15s;"></div>
+        </div>
+        <canvas id="webcamCanvas" style="display:none;"></canvas>
+
+        <!-- Captured Preview (hidden until capture) -->
+        <div id="webcamPreview" style="display:none; border-radius:12px; overflow:hidden; aspect-ratio:4/3; position:relative;">
+            <img id="webcamPreviewImg" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Captured">
+        </div>
+
+        <!-- Controls -->
+        <div id="webcamLiveControls" style="display:flex; justify-content:center; align-items:center; gap:1.5rem; margin-top:1.2rem;">
+            <!-- Switch camera -->
+            <button type="button" id="webcamFlip" title="Switch Camera" style="background:rgba(255,255,255,0.1); border:none; color:#F1E9E9; width:44px; height:44px; border-radius:50%; cursor:pointer; font-size:1rem; transition:all 0.3s;" onmouseover="this.style.background='rgba(228,145,201,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <!-- Shutter -->
+            <button type="button" id="webcamCapture" style="width:64px; height:64px; border-radius:50%; border:4px solid #E491C9; background:transparent; cursor:pointer; position:relative; transition:all 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="width:48px; height:48px; border-radius:50%; background:#E491C9; margin:auto; transition:all 0.2s;"></div>
+            </button>
+            <!-- Placeholder for symmetry -->
+            <div style="width:44px; height:44px;"></div>
+        </div>
+
+        <!-- Review controls (hidden until capture) -->
+        <div id="webcamReviewControls" style="display:none; justify-content:center; gap:1rem; margin-top:1.2rem;">
+            <button type="button" id="webcamRetake" style="flex:1; padding:12px; border-radius:8px; border:1.5px solid rgba(255,255,255,0.2); background:transparent; color:#F1E9E9; font-weight:600; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+                <i class="fas fa-redo" style="margin-right:6px;"></i>Retake
+            </button>
+            <button type="button" id="webcamUse" style="flex:1; padding:12px; border-radius:8px; border:none; background:#E491C9; color:#15173D; font-weight:700; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.background='#d680b5'" onmouseout="this.style.background='#E491C9'">
+                <i class="fas fa-check" style="margin-right:6px;"></i>Use Photo
+            </button>
+        </div>
+
+        <!-- Error message area -->
+        <div id="webcamError" style="display:none; margin-top:1rem; padding:12px; border-radius:8px; background:rgba(255,77,77,0.15); color:#ff6b6b; text-align:center; font-size:0.9rem;">
+            <i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>
+            <span id="webcamErrorText"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+// ─── Element References ──────────────────────────────────────
+const imageUpload = document.getElementById('imageUpload');
+const imageInput = document.getElementById('imageInput');
+const cameraInput = document.getElementById('cameraInput');
+const btnUpload = document.getElementById('btnUpload');
+const btnCamera = document.getElementById('btnCamera');
+const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const imagePreview = document.getElementById('imagePreview');
+const previewImg = imagePreview.querySelector('img');
+const removeImage = document.getElementById('removeImage');
+
+// Webcam modal elements
+const webcamModal = document.getElementById('webcamModal');
+const webcamVideo = document.getElementById('webcamVideo');
+const webcamCanvas = document.getElementById('webcamCanvas');
+const webcamClose = document.getElementById('webcamClose');
+const webcamCapture = document.getElementById('webcamCapture');
+const webcamFlip = document.getElementById('webcamFlip');
+const webcamFlash = document.getElementById('webcamFlash');
+const webcamVideoWrap = document.getElementById('webcamVideoWrap');
+const webcamPreview = document.getElementById('webcamPreview');
+const webcamPreviewImg = document.getElementById('webcamPreviewImg');
+const webcamLiveControls = document.getElementById('webcamLiveControls');
+const webcamReviewControls = document.getElementById('webcamReviewControls');
+const webcamRetake = document.getElementById('webcamRetake');
+const webcamUse = document.getElementById('webcamUse');
+const webcamError = document.getElementById('webcamError');
+const webcamErrorText = document.getElementById('webcamErrorText');
+
+let webcamStream = null;
+let capturedBlob = null;
+let facingMode = 'environment'; // start with rear camera
+
+// ─── Helpers ─────────────────────────────────────────────────
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+}
+
+function showWebcamError(msg) {
+    webcamErrorText.textContent = msg;
+    webcamError.style.display = 'block';
+}
+
+function hideWebcamError() {
+    webcamError.style.display = 'none';
+}
+
+// ─── Webcam Stream Management ────────────────────────────────
+async function startWebcam() {
+    hideWebcamError();
+    // Stop any existing stream first
+    stopWebcam();
+
+    try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+        });
+        webcamVideo.srcObject = webcamStream;
+        await webcamVideo.play();
+    } catch (err) {
+        console.error('Webcam error:', err);
+        if (err.name === 'NotAllowedError') {
+            showWebcamError('Camera access denied. Please allow camera permissions in your browser settings and try again.');
+        } else if (err.name === 'NotFoundError') {
+            showWebcamError('No camera found on this device. Please use the "Upload File" option instead.');
+        } else if (err.name === 'NotReadableError') {
+            showWebcamError('Camera is already in use by another application. Please close it and try again.');
+        } else {
+            showWebcamError('Could not access camera: ' + err.message);
+        }
+    }
+}
+
+function stopWebcam() {
+    if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+    }
+    webcamVideo.srcObject = null;
+}
+
+// ─── Open / Close Modal ──────────────────────────────────────
+function openWebcamModal() {
+    capturedBlob = null;
+    webcamModal.style.display = 'flex';
+    // Reset to live view
+    webcamVideoWrap.style.display = 'block';
+    webcamPreview.style.display = 'none';
+    webcamLiveControls.style.display = 'flex';
+    webcamReviewControls.style.display = 'none';
+    document.body.style.overflow = 'hidden';
+    startWebcam();
+}
+
+function closeWebcamModal() {
+    stopWebcam();
+    webcamModal.style.display = 'none';
+    document.body.style.overflow = '';
+    hideWebcamError();
+}
+
+// ─── Capture Photo ───────────────────────────────────────────
+function capturePhoto() {
+    if (!webcamStream) return;
+
+    // Flash effect
+    webcamFlash.style.opacity = '0.7';
+    setTimeout(() => { webcamFlash.style.opacity = '0'; }, 150);
+
+    const vw = webcamVideo.videoWidth;
+    const vh = webcamVideo.videoHeight;
+    webcamCanvas.width = vw;
+    webcamCanvas.height = vh;
+    const ctx = webcamCanvas.getContext('2d');
+    ctx.drawImage(webcamVideo, 0, 0, vw, vh);
+
+    // Convert to blob
+    webcamCanvas.toBlob((blob) => {
+        capturedBlob = blob;
+        webcamPreviewImg.src = URL.createObjectURL(blob);
+
+        // Switch to review mode
+        webcamVideoWrap.style.display = 'none';
+        webcamPreview.style.display = 'block';
+        webcamLiveControls.style.display = 'none';
+        webcamReviewControls.style.display = 'flex';
+
+        // Pause the stream (don't stop — makes retake faster)
+        webcamStream.getTracks().forEach(t => t.enabled = false);
+    }, 'image/jpeg', 0.92);
+}
+
+// ─── Retake ──────────────────────────────────────────────────
+function retakePhoto() {
+    capturedBlob = null;
+    webcamVideoWrap.style.display = 'block';
+    webcamPreview.style.display = 'none';
+    webcamLiveControls.style.display = 'flex';
+    webcamReviewControls.style.display = 'none';
+    // Resume stream
+    if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.enabled = true);
+    } else {
+        startWebcam();
+    }
+}
+
+// ─── Use Photo ───────────────────────────────────────────────
+function usePhoto() {
+    if (!capturedBlob) return;
+
+    // Create a File from the blob and inject it into the image input
+    const file = new File([capturedBlob], 'camera_capture.jpg', { type: 'image/jpeg' });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    imageInput.files = dt.files;
+    cameraInput.value = '';
+
+    // Show preview in the form
+    previewImg.src = URL.createObjectURL(capturedBlob);
+    uploadPlaceholder.style.display = 'none';
+    imagePreview.style.display = 'block';
+
+    closeWebcamModal();
+}
+
+// ─── Flip Camera ─────────────────────────────────────────────
+function flipCamera() {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    startWebcam();
+}
+
+// ─── Event Listeners ─────────────────────────────────────────
+btnUpload.addEventListener('click', (e) => {
+    e.stopPropagation();
+    imageInput.click();
+});
+
+btnCamera.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (isMobileDevice()) {
+        // Mobile: use native capture (opens device camera)
+        cameraInput.click();
+    } else {
+        // Desktop: open webcam modal
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert('Your browser does not support camera access. Please use "Upload File" instead, or try a different browser.');
+            return;
+        }
+        openWebcamModal();
+    }
+});
+
+webcamCapture.addEventListener('click', capturePhoto);
+webcamRetake.addEventListener('click', retakePhoto);
+webcamUse.addEventListener('click', usePhoto);
+webcamFlip.addEventListener('click', flipCamera);
+webcamClose.addEventListener('click', closeWebcamModal);
+
+// Close modal on backdrop click
+webcamModal.addEventListener('click', (e) => {
+    if (e.target === webcamModal) closeWebcamModal();
+});
+
+// Close modal on Escape
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && webcamModal.style.display === 'flex') closeWebcamModal();
+});
+
+// ─── File Input Handlers (upload & mobile camera) ────────────
+const handleFile = (e) => {
+    if (e.target.files.length) {
+        const file = e.target.files[0];
+        
+        // Clear the other input so we only submit one
+        if (e.target === imageInput) cameraInput.value = '';
+        if (e.target === cameraInput) imageInput.value = '';
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            previewImg.src = ev.target.result;
+            uploadPlaceholder.style.display = 'none';
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+imageInput.addEventListener('change', handleFile);
+cameraInput.addEventListener('change', handleFile);
+
+removeImage.addEventListener('click', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    imageInput.value = '';
+    cameraInput.value = '';
+    uploadPlaceholder.style.display = 'block';
+    imagePreview.style.display = 'none';
+});
+
+// ─── Category / Subcategory Logic ────────────────────────────
+const categorySelect = document.getElementById('category');
+const subcategorySelect = document.getElementById('subcategory');
+const subcategoriesMap = {
+    'tops': ['t-shirt', 'shirt', 'blouse', 'sweater', 'hoodie', 'tank_top'],
+    'bottoms': ['jeans', 'pants', 'shorts', 'skirt', 'leggings'],
+    'outerwear': ['jacket', 'coat', 'blazer', 'vest'],
+    'dresses': ['dress', 'gown', 'jumpsuit'],
+    'footwear': ['sneakers', 'boots', 'sandals', 'heels', 'flats'],
+    'accessories': ['hat', 'scarf', 'belt', 'watch', 'bag']
+};
+
+categorySelect.addEventListener('change', function() {
+    const cat = this.value;
+    subcategorySelect.innerHTML = '<option value="">Select Subcategory</option>';
+    if (subcategoriesMap[cat]) {
+        subcategoriesMap[cat].forEach(sub => {
+            const opt = document.createElement('option');
+            opt.value = sub;
+            opt.textContent = sub.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            subcategorySelect.appendChild(opt);
+        });
+    }
+});
+
+// ─── Color Picker Sync ──────────────────────────────────────
+const colorInp = document.getElementById('color');
+const colorPk = document.getElementById('colorPicker');
+colorPk.addEventListener('input', () => colorInp.value = colorPk.value);
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#15173D"/>
+  <g transform="translate(160, 80) scale(4)">
+    <path d="M21 15l-4.59-4.59c-.39-.39-1.03-.39-1.42 0L13.59 11.82l-2.59-2.59c-.39-.39-1.03-.39-1.42 0L5 13.82V5h16v10z" fill="#E491C9" opacity="0.3"/>
+    <path d="M21 18.25l-2-2.5c-.25-.31-.64-.5-1.05-.5H15c-.55 0-1 .45-1 1s.45 1 1 1h2.2l1.6 2c.25.31.64.5 1.05.5H21c.55 0 1-.45 1-1s-.45-1.25-1-1zM11 18.25l-2-2.5c-.25-.31-.64-.5-1.05-.5H5c-.55 0-1 .45-1 1s.45 1 1 1h2.2l1.6 2c.25.31.64.5 1.05.5H11c.55 0 1-.45 1-1s-.45-1.25-1-1z" fill="#E491C9"/>
+  </g>
+  <text x="200" y="240" font-family="Arial, sans-serif" font-size="20" fill="#F1E9E9" text-anchor="middle">Shoes</text>
+</svg>

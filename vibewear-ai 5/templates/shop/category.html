@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category|title }} - Shop VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="shop-category-page" style="background: #F1E9E9; min-height: 100vh; padding-bottom: 4rem;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
+        
+        <!-- Cart Floating Button -->
+        <div style="position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+            <a href="{{ url_for('shop.view_cart') }}" style="display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: #E491C9; color: #15173D; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-decoration: none; position: relative; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                <i class="fas fa-shopping-cart" style="font-size: 1.5rem;"></i>
+                {% if cart_count > 0 %}
+                <span style="position: absolute; top: -5px; right: -5px; background: #15173D; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;">
+                    {{ cart_count }}
+                </span>
+                {% endif %}
+            </a>
+        </div>
+
+        <div style="padding: 2rem 0;">
+            <a href="{{ url_for('shop.index') }}" style="color: #15173D; text-decoration: none; font-weight: 600;"><i class="fas fa-arrow-left"></i> Back to Shop</a>
+        </div>
+
+        <div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+            <div class="category-icon" style="color: #E491C9; font-size: 3rem; margin-bottom: 1rem;">
+                {% if category == 'tops' %}<i class="fas fa-tshirt"></i>
+                {% elif category == 'bottoms' %}<i class="fas fa-socks"></i>
+                {% elif category == 'outerwear' %}<i class="fas fa-user-tie"></i>
+                {% elif category == 'footwear' %}<i class="fas fa-shoe-prints"></i>
+                {% elif category == 'dresses' %}<i class="fas fa-female"></i>
+                {% else %}<i class="fas fa-box"></i>{% endif %}
+            </div>
+            <h1 style="color: #15173D; font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">{{ category|title }}</h1>
+            <p style="color: #5a5a7a;">Browse our collection of {{ category }}</p>
+        </div>
+
+        <div class="popular-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+            {% for product in products %}
+            <div class="popular-card" style="background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                {% if product.image_url %}
+                <div style="height: 250px; background-image: url('{{ product.image_url }}'); background-size: cover; background-position: center;"></div>
+                {% else %}
+                <div style="height: 250px; background: #15173D; display: flex; align-items: center; justify-content: center; color: #E491C9; font-size: 4rem;">
+                    <i class="fas fa-box"></i>
+                </div>
+                {% endif %}
+                <div style="padding: 1.5rem;">
+                    {% if product.subcategory %}
+                    <span style="color: #E491C9; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">{{ product.subcategory|replace('_', ' ') }}</span>
+                    {% endif %}
+                    <h4 style="color: #15173D; font-weight: 700; font-size: 1.2rem; margin: 5px 0;">{{ product.name }}</h4>
+                    <div style="color: #5a5a7a; font-weight: 600; font-size: 1.1rem; margin-bottom: 15px;">${{ "%.2f"|format(product.price) }}</div>
+                    
+                    <a href="{{ url_for('shop.product_detail', id=product.id) }}" style="display: block; text-align: center; background: #15173D; color: #F1E9E9; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.backgroundColor='#15173D'; this.style.color='#F1E9E9'">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: #fff; border-radius: 16px;">
+                <i class="fas fa-search fa-3x mb-3" style="color: #e0d4d4;"></i>
+                <h3 style="color: #15173D; font-weight: 700;">No products found</h3>
+                <p style="color: #5a5a7a;">We don't have any products in this category yet.</p>
+                <a href="{{ url_for('shop.index') }}" style="color: #E491C9; font-weight: 600; text-decoration: none;">Browse other categories</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

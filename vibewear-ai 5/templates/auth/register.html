@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="min-height: 100vh; display: flex; background: #F1E9E9;">
+    <!-- Split Layout -->
+    <div class="auth-container" style="display: grid; grid-template-columns: 1fr 1fr; width: 100%;">
+        
+        <!-- Left Side: Branding/Visual -->
+        <div class="auth-visual" style="background: #15173D; display: flex; align-items: center; justify-content: center; padding: 4rem; color: #F1E9E9; position: relative; overflow: hidden;">
+            <div style="z-index: 2; max-width: 450px; text-align: left;">
+                <div style="margin-bottom: 2rem;">
+                    <img src="{{ url_for('static', filename='images/vibewear-logo.jpg') }}" alt="VibeWear AI" style="width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                </div>
+                <h1 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #ffffff;">Join the Future of Fashion</h1>
+                <p style="font-size: 1.2rem; opacity: 0.8; line-height: 1.6; margin-bottom: 2rem;">Create your VibeWear AI account and unlock personalized, weather-synced outfit recommendations today.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(228, 145, 201, 0.2); color: #E491C9; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span style="font-weight: 600;">Unlimited Wardrobe Items</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(228, 145, 201, 0.2); color: #E491C9; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span style="font-weight: 600;">Smart Shopping Assistant</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Decorative Shapes -->
+            <div style="position: absolute; top: -10%; right: -10%; width: 300px; height: 300px; background: #E491C9; filter: blur(100px); opacity: 0.1; border-radius: 50%;"></div>
+            <div style="position: absolute; bottom: -10%; left: -10%; width: 200px; height: 200px; background: #E491C9; filter: blur(100px); opacity: 0.1; border-radius: 50%;"></div>
+        </div>
+
+        <!-- Right Side: Registration Form -->
+        <div class="auth-form-side" style="display: flex; align-items: center; justify-content: center; padding: 4rem;">
+            <div class="form-card" style="background: #ffffff; padding: 3rem; border-radius: 24px; width: 100%; max-width: 480px; box-shadow: 0 20px 60px rgba(21, 23, 61, 0.08);">
+                <div style="text-align: center; margin-bottom: 2.5rem;">
+                    <h2 style="color: #15173D; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">Create Account</h2>
+                    <p style="color: #5a5a7a;">Enter your details to get started with VibeWear AI</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div>
+                        <label style="display: block; color: #15173D; font-weight: 700; font-size: 14px; margin-bottom: 8px;">Full Name</label>
+                        <input type="text" name="name" required style="width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #e0d4d4; background: #F1E9E9; color: #15173D; outline: none; transition: all 0.3s;" placeholder="John Doe" value="{{ name if name else '' }}">
+                    </div>
+
+                    <div>
+                        <label style="display: block; color: #15173D; font-weight: 700; font-size: 14px; margin-bottom: 8px;">Email Address</label>
+                        <input type="email" name="email" required style="width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #e0d4d4; background: #F1E9E9; color: #15173D; outline: none;" placeholder="john@example.com" value="{{ email if email else '' }}">
+                    </div>
+
+                    <div>
+                        <label style="display: block; color: #15173D; font-weight: 700; font-size: 14px; margin-bottom: 8px;">Password</label>
+                        <input type="password" name="password" required style="width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #e0d4d4; background: #F1E9E9; color: #15173D; outline: none;" placeholder="••••••••">
+                    </div>
+
+                    <div>
+                        <label style="display: block; color: #15173D; font-weight: 700; font-size: 14px; margin-bottom: 8px;">Confirm Password</label>
+                        <input type="password" name="confirm_password" required style="width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid #e0d4d4; background: #F1E9E9; color: #15173D; outline: none;" placeholder="••••••••">
+                    </div>
+
+                    <div style="margin: 0.5rem 0;">
+                        <label style="display: flex; align-items: center; gap: 10px; color: #15173D; font-weight: 600; font-size: 14px; cursor: pointer;">
+                            <input type="checkbox" name="terms" required style="accent-color: #E491C9; width: 18px; height: 18px;">
+                            <span>I agree to the <a href="#" style="color: #E491C9; text-decoration: none;">Terms of Service</a></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" style="background: #15173D; color: #F1E9E9; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 1rem;" onmouseover="this.style.background='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.background='#15173D'; this.style.color='#F1E9E9'">
+                        Create My Account
+                    </button>
+                </form>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <p style="color: #5a5a7a; font-weight: 500;">Already have an account? <a href="{{ url_for('auth.login') }}" style="color: #E491C9; font-weight: 700; text-decoration: none;">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media (max-width: 992px) {
+    .auth-container { grid-template-columns: 1fr !important; }
+    .auth-visual { display: none !important; }
+    .auth-form-side { padding: 2rem !important; }
+}
+</style>
+{% endblock %}

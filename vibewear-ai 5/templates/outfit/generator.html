@@ -1,0 +1,776 @@
+{% extends 'base.html' %}
+
+{% block title %}Outfit Generator - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="generator-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">AI Outfit Generator</h1>
+            <p class="page-subtitle">Let our AI create the perfect outfit for any occasion</p>
+        </div>
+
+        <!-- Generator Controls -->
+        <section class="controls-section">
+            <div class="controls-card glass-card reveal">
+                <form id="generatorForm" class="generator-form">
+                    <div class="control-group">
+                        <label for="occasion">
+                            <i class="fas fa-calendar"></i>
+                            Occasion
+                        </label>
+                        <select id="occasion" name="occasion" class="form-select">
+                            {% for occ in occasions %}
+                            <option value="{{ occ }}" {% if occ == 'casual' %}selected{% endif %}>
+                                {{ occ|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Location
+                        </label>
+                        <input type="text" id="location" name="location" class="form-input" 
+                               value="{{ location }}" placeholder="City name">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="count">
+                            <i class="fas fa-list-ol"></i>
+                            Suggestions
+                        </label>
+                        <select id="count" name="count" class="form-select">
+                            <option value="3">3 outfits</option>
+                            <option value="5" selected>5 outfits</option>
+                            <option value="10">10 outfits</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-3d generate-btn">
+                        <i class="fas fa-magic"></i>
+                        <span>Generate Outfits</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Weather Info -->
+        {% if weather_data %}
+        <section class="weather-section reveal">
+            <div class="weather-card glass-card">
+                <div class="weather-main">
+                    <div class="weather-icon-large" id="weatherIcon">
+                        {% if weather_data.condition == 'sunny' %}
+                            <i class="fas fa-sun"></i>
+                        {% elif weather_data.condition == 'cloudy' %}
+                            <i class="fas fa-cloud"></i>
+                        {% elif weather_data.condition == 'rainy' %}
+                            <i class="fas fa-cloud-rain"></i>
+                        {% elif weather_data.condition == 'snowy' %}
+                            <i class="fas fa-snowflake"></i>
+                        {% else %}
+                            <i class="fas fa-cloud-sun"></i>
+                        {% endif %}
+                    </div>
+                    <div class="weather-details">
+                        <div class="weather-temp-large" id="weatherTemp">{{ weather_data.temperature }}°C</div>
+                        <div class="weather-condition" id="weatherCondition">{{ weather_data.condition|title }}</div>
+                        <div class="weather-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="weatherLocationText">{{ weather_data.location }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="weather-extra">
+                    <div class="weather-stat">
+                        <i class="fas fa-tint"></i>
+                        <span id="weatherHumidity">{{ weather_data.humidity }}% Humidity</span>
+                    </div>
+                    <div class="weather-stat">
+                        <i class="fas fa-wind"></i>
+                        <span id="weatherWind">{{ weather_data.wind_speed }} m/s Wind</span>
+                    </div>
+                    <div class="weather-stat">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span id="weatherFeelsLike">Feels like {{ weather_data.feels_like }}°C</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state hidden">
+            <div class="loading-animation">
+                <div class="loading-spinner-large">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p>AI is analyzing your wardrobe...</p>
+                <span>Finding the perfect combinations</span>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <section id="resultsSection" class="results-section hidden">
+            <div class="section-header">
+                <h2><i class="fas fa-sparkles"></i> AI Recommendations</h2>
+                <p id="resultsSubtitle">Based on current weather and your wardrobe</p>
+            </div>
+            
+            <div id="outfitsContainer" class="outfits-grid">
+                <!-- Outfits will be inserted here -->
+            </div>
+        </section>
+
+        <!-- Missing Items Suggestions -->
+        <section id="suggestionsSection" class="suggestions-section hidden">
+            <div class="section-header">
+                <h2><i class="fas fa-lightbulb"></i> Suggested Additions</h2>
+                <p>Items that would enhance your wardrobe</p>
+            </div>
+            
+            <div id="suggestionsContainer" class="suggestions-grid">
+                <!-- Suggestions will be inserted here -->
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+.generator-page {
+    padding-bottom: var(--space-3xl);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+/* Page Header */
+.page-header {
+    padding: var(--space-2xl) 0 var(--space-xl);
+    text-align: center;
+}
+
+.page-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: var(--space-sm);
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+}
+
+/* Controls */
+.controls-section {
+    padding: var(--space-md) 0;
+}
+
+.controls-card {
+    padding: var(--space-xl);
+}
+
+.generator-form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+}
+
+.control-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.control-group label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.control-group label i {
+    color: var(--primary-light);
+}
+
+.generate-btn {
+    min-width: 200px;
+}
+
+.generate-btn i {
+    animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* Weather Section */
+.weather-section {
+    padding: var(--space-xl) 0;
+}
+
+.weather-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-xl);
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.weather-icon-large {
+    width: 80px;
+    height: 80px;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+}
+
+.weather-temp-large {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.weather-condition {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+}
+
+.weather-location {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.weather-location i {
+    margin-right: var(--space-xs);
+}
+
+.weather-extra {
+    display: flex;
+    gap: var(--space-xl);
+    flex-wrap: wrap;
+}
+
+.weather-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.weather-stat i {
+    color: var(--accent);
+}
+
+/* Loading State */
+.loading-state {
+    padding: var(--space-3xl) 0;
+    text-align: center;
+}
+
+.loading-animation p {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: var(--space-lg) 0 var(--space-xs);
+}
+
+.loading-animation span {
+    color: var(--text-muted);
+}
+
+.loading-spinner-large {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+}
+
+.loading-spinner-large .spinner-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 4px solid transparent;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loading-spinner-large .spinner-ring:nth-child(2) {
+    width: 70%;
+    height: 70%;
+    top: 15%;
+    left: 15%;
+    border-top-color: var(--secondary);
+    animation-duration: 0.8s;
+    animation-direction: reverse;
+}
+
+.loading-spinner-large .spinner-ring:nth-child(3) {
+    width: 40%;
+    height: 40%;
+    top: 30%;
+    left: 30%;
+    border-top-color: var(--accent);
+    animation-duration: 0.6s;
+}
+
+/* Results Section */
+.results-section {
+    padding: var(--space-xl) 0;
+}
+
+.section-header {
+    margin-bottom: var(--space-xl);
+}
+
+.section-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+}
+
+.section-header p {
+    color: var(--text-secondary);
+}
+
+.outfits-grid {
+    display: grid;
+    gap: var(--space-xl);
+}
+
+.outfit-result-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.outfit-result-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.outfit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.outfit-score {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.score-badge {
+    padding: var(--space-xs) var(--space-md);
+    background: var(--gradient-primary);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.score-percentage {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.outfit-items-row {
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    overflow-x: auto;
+}
+
+.outfit-item-mini {
+    flex-shrink: 0;
+    width: 140px;
+    text-align: center;
+}
+
+.outfit-item-mini .item-image {
+    width: 140px;
+    height: 140px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: var(--space-sm);
+    border: 1px solid var(--border-glass);
+}
+
+.outfit-item-mini .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.outfit-item-mini .item-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: var(--space-xs);
+}
+
+.outfit-item-mini .item-category {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.outfit-actions {
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--border-glass);
+    justify-content: flex-end;
+}
+
+/* Suggestions */
+.suggestions-section {
+    padding: var(--space-xl) 0;
+}
+
+.suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-lg);
+}
+
+.suggestion-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+}
+
+.suggestion-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--gradient-accent);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.suggestion-content h4 {
+    font-size: 1rem;
+    margin-bottom: var(--space-xs);
+}
+
+.suggestion-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.suggestion-priority {
+    margin-left: auto;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.suggestion-priority.high {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.suggestion-priority.medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+.suggestion-priority.low {
+    background: rgba(6, 182, 212, 0.2);
+    color: var(--accent);
+}
+
+/* Hidden */
+.hidden {
+    display: none !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .generator-form {
+        flex-direction: column;
+    }
+    
+    .control-group,
+    .generate-btn {
+        width: 100%;
+    }
+    
+    .weather-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .weather-main {
+        flex-direction: column;
+    }
+    
+    .outfit-items-row {
+        padding: var(--space-md);
+    }
+}
+</style>
+
+<script>
+// Store generated outfits so Save/Wear buttons can reference item IDs
+let generatedOutfits = [];
+const csrfToken = '{{ csrf_token() }}';
+
+function notify(message, type) {
+    if (window.VibeWear && window.VibeWear.showNotification) {
+        window.VibeWear.showNotification(message, type);
+    } else {
+        alert(message);
+    }
+}
+
+// Form submission
+document.getElementById('generatorForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    formData.append('csrf_token', csrfToken);
+    const loadingState = document.getElementById('loadingState');
+    const resultsSection = document.getElementById('resultsSection');
+    const suggestionsSection = document.getElementById('suggestionsSection');
+    const outfitsContainer = document.getElementById('outfitsContainer');
+    const suggestionsContainer = document.getElementById('suggestionsContainer');
+    
+    // Show loading
+    loadingState.classList.remove('hidden');
+    resultsSection.classList.add('hidden');
+    suggestionsSection.classList.add('hidden');
+    
+    try {
+        const response = await fetch('{{ url_for("outfit.generate") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Store outfits data for Save/Wear actions
+            generatedOutfits = data.outfits;
+
+            // Update Weather Data (guarded against null)
+            if (data.weather_data) {
+                const w = data.weather_data;
+                const tempEl = document.getElementById('weatherTemp');
+                if (tempEl) {
+                    tempEl.textContent = `${w.temperature}°C`;
+                    document.getElementById('weatherCondition').textContent = w.condition;
+                    document.getElementById('weatherLocationText').textContent = w.location;
+                    document.getElementById('weatherHumidity').textContent = `${w.humidity}% Humidity`;
+                    document.getElementById('weatherWind').textContent = `${w.wind_speed} m/s Wind`;
+                    document.getElementById('weatherFeelsLike').textContent = `Feels like ${w.feels_like}°C`;
+                    
+                    let iconClass = 'fa-cloud-sun';
+                    if (w.condition === 'sunny') iconClass = 'fa-sun';
+                    else if (w.condition === 'cloudy') iconClass = 'fa-cloud';
+                    else if (w.condition === 'rainy') iconClass = 'fa-cloud-rain';
+                    else if (w.condition === 'snowy') iconClass = 'fa-snowflake';
+                    
+                    document.getElementById('weatherIcon').innerHTML = `<i class="fas ${iconClass}"></i>`;
+                }
+            }
+
+            // Render outfits (now includes item IDs as data attributes)
+            outfitsContainer.innerHTML = data.outfits.map((outfit, index) => `
+                <div class="outfit-result-card fade-in-up" style="animation-delay: ${index * 0.1}s" data-outfit-index="${index}">
+                    <div class="outfit-header">
+                        <span>Outfit #${index + 1}</span>
+                        <div class="outfit-score">
+                            <span class="score-badge">${outfit.confidence}</span>
+                            <span class="score-percentage">${Math.round(outfit.score * 100)}% Match</span>
+                        </div>
+                    </div>
+                    <div class="outfit-items-row">
+                        ${outfit.items.map(item => `
+                            <div class="outfit-item-mini" data-item-id="${item.id}">
+                                <div class="item-image">
+                                    <img src="${item.image_url}" alt="${item.name}">
+                                </div>
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-category">${item.category}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="outfit-actions">
+                        <button class="btn btn-primary btn-sm" onclick="saveOutfit(${index})" id="saveBtn_${index}">
+                            <i class="fas fa-heart"></i> Save
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="wearOutfit(${index})" id="wearBtn_${index}">
+                            <i class="fas fa-check"></i> Wear Today
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Render suggestions
+            if (data.missing_suggestions && data.missing_suggestions.length > 0) {
+                suggestionsContainer.innerHTML = data.missing_suggestions.map(suggestion => `
+                    <div class="suggestion-card fade-in-up">
+                        <div class="suggestion-icon">
+                            <i class="fas fa-tshirt"></i>
+                        </div>
+                        <div class="suggestion-content">
+                            <h4>${suggestion.category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</h4>
+                            <p>${suggestion.reason}</p>
+                        </div>
+                        <span class="suggestion-priority ${suggestion.priority}">${suggestion.priority}</span>
+                    </div>
+                `).join('');
+                suggestionsSection.classList.remove('hidden');
+            }
+            
+            // Show results
+            resultsSection.classList.remove('hidden');
+            
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            notify(data.message || 'Failed to generate outfits', 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        notify('An error occurred. Please try again.', 'error');
+    } finally {
+        loadingState.classList.add('hidden');
+    }
+});
+
+// ─── Save Outfit (real backend call) ─────────────────────────
+async function saveOutfit(index) {
+    const outfit = generatedOutfits[index];
+    if (!outfit) {
+        notify('Outfit data not found', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('saveBtn_' + index);
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    btn.disabled = true;
+
+    try {
+        const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
+        formData.append('name', 'AI Outfit #' + (index + 1));
+        formData.append('occasion', document.getElementById('occasion').value);
+        formData.append('weather_condition', '');
+        formData.append('temperature', '');
+        
+        // Send each item ID
+        outfit.items.forEach(item => {
+            formData.append('item_ids[]', item.id);
+        });
+
+        const response = await fetch('{{ url_for("outfit.save_outfit") }}', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+            btn.style.opacity = '0.7';
+            notify('Outfit saved to your collection!', 'success');
+        } else {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            notify(data.message || 'Failed to save outfit', 'error');
+        }
+    } catch (err) {
+        console.error('Save error:', err);
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        notify('An error occurred while saving', 'error');
+    }
+}
+
+// ─── Wear Today (mark all items as worn) ─────────────────────
+async function wearOutfit(index) {
+    const outfit = generatedOutfits[index];
+    if (!outfit) {
+        notify('Outfit data not found', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('wearBtn_' + index);
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking...';
+    btn.disabled = true;
+
+    try {
+        // Mark each item as worn
+        const promises = outfit.items.map(item =>
+            fetch(`/wardrobe/item/${item.id}/mark-worn`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'csrf_token=' + encodeURIComponent(csrfToken)
+            })
+        );
+
+        await Promise.all(promises);
+        btn.innerHTML = '<i class="fas fa-check"></i> Worn!';
+        btn.style.opacity = '0.7';
+        notify('All items marked as worn today!', 'success');
+    } catch (err) {
+        console.error('Wear error:', err);
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        notify('An error occurred', 'error');
+    }
+}
+</script>
+{% endblock %}

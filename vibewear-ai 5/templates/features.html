@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Features - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="features-page" style="background: #F1E9E9; min-height: 100vh;">
+    <!-- Hero -->
+    <section class="features-hero" style="background: #15173D; padding: 6rem 0; color: #F1E9E9; text-align: center;">
+        <div class="container">
+            <h1 style="color: #ffffff; font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem;">Experience Smart Fashion</h1>
+            <p style="font-size: 1.2rem; opacity: 0.8; max-width: 700px; margin: 0 auto;">VibeWear AI combines advanced technology with style principles to simplify your daily life.</p>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features-grid-section" style="padding: 4rem 0;">
+        <div class="container">
+            <div class="features-detailed-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+                <div class="feature-detailed-card" style="background: #ffffff; padding: 2.5rem; border-radius: 12px; border-left: 4px solid #E491C9; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <div class="feature-icon" style="color: #E491C9; font-size: 2.5rem; margin-bottom: 1.5rem;">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 style="color: #15173D; font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">AI Recommendation Engine</h3>
+                    <p style="color: #5a5a7a; line-height: 1.6; margin-bottom: 1.5rem;">Our proprietary algorithm creates cohesive looks from your wardrobe using color theory and current trends.</p>
+                    <ul style="list-style: none; padding: 0; color: #15173D; font-weight: 600; font-size: 0.9rem;">
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Smart color matching</li>
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Style consistency</li>
+                    </ul>
+                </div>
+
+                <div class="feature-detailed-card" style="background: #ffffff; padding: 2.5rem; border-radius: 12px; border-left: 4px solid #E491C9; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <div class="feature-icon" style="color: #E491C9; font-size: 2.5rem; margin-bottom: 1.5rem;">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h3 style="color: #15173D; font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">Weather Synchronization</h3>
+                    <p style="color: #5a5a7a; line-height: 1.6; margin-bottom: 1.5rem;">Real-time weather data integration ensures you're perfectly dressed for any condition, rain or shine.</p>
+                    <ul style="list-style: none; padding: 0; color: #15173D; font-weight: 600; font-size: 0.9rem;">
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Live temp updates</li>
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Precipitation alerts</li>
+                    </ul>
+                </div>
+
+                <div class="feature-detailed-card" style="background: #ffffff; padding: 2.5rem; border-radius: 12px; border-left: 4px solid #E491C9; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <div class="feature-icon" style="color: #E491C9; font-size: 2.5rem; margin-bottom: 1.5rem;">
+                        <i class="fas fa-wardrobe"></i>
+                    </div>
+                    <h3 style="color: #15173D; font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">Virtual Closet</h3>
+                    <p style="color: #5a5a7a; line-height: 1.6; margin-bottom: 1.5rem;">Digitalize your entire wardrobe. Categorize, search, and manage your clothes from anywhere in the world.</p>
+                    <ul style="list-style: none; padding: 0; color: #15173D; font-weight: 600; font-size: 0.9rem;">
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Unlimited uploads</li>
+                        <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: #E491C9; margin-right: 8px;"></i> Custom collections</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="features-cta" style="padding: 4rem 0;">
+        <div class="container">
+            <div class="cta-card" style="background: #15173D; border-radius: 20px; padding: 4rem; text-align: center; color: #F1E9E9; box-shadow: 0 20px 50px rgba(21, 23, 61, 0.2);">
+                <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #ffffff;">Ready to Evolve?</h2>
+                <p style="font-size: 1.1rem; opacity: 0.8; margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">Join the AI-powered fashion revolution today and never worry about "what to wear" again.</p>
+                <a href="{{ url_for('auth.register') }}" class="btn" style="background: #E491C9; color: #15173D; font-weight: 700; padding: 16px 40px; border-radius: 8px; text-decoration: none; display: inline-block; transition: all 0.3s; box-shadow: 0 4px 15px rgba(228, 145, 201, 0.3);" onmouseover="this.style.transform='translateY(-3px)'; this.style.backgroundColor='#d67db5'" onmouseout="this.style.transform='translateY(0)'; this.style.backgroundColor='#E491C9'">
+                    Get Started Now
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+</style>
+{% endblock %}

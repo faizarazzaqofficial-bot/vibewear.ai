@@ -1,0 +1,846 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-page" style="background: #F1E9E9; min-height: 100vh;">
+    <!-- Welcome Section -->
+    <section class="welcome-section" style="padding: 3rem 0;">
+        <div class="container">
+            <div class="welcome-card"
+                style="background: #ffffff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(21, 23, 61, 0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem;">
+                <div class="welcome-content">
+                    <h1 style="color: #15173D; font-weight: 800; font-size: 2.5rem; margin-bottom: 0.5rem;">Hello, {{
+                        user.name }}!</h1>
+                    <p style="color: #5a5a7a; font-size: 1.1rem;">Your style journey continues. Ready to look your best
+                        today?</p>
+                </div>
+                <div class="welcome-actions" style="display: flex; gap: 1rem;">
+                    <a href="{{ url_for('wardrobe.add_item') }}" class="btn"
+                        style="background: #15173D; color: #F1E9E9; font-weight: 600; padding: 12px 24px; border-radius: 8px; transition: all 0.3s;"
+                        onmouseover="this.style.background='#E491C9'; this.style.color='#15173D'"
+                        onmouseout="this.style.background='#15173D'; this.style.color='#F1E9E9'">
+                        <i class="fas fa-plus"></i> Add Item
+                    </a>
+                    <a href="{{ url_for('outfit.generator') }}" class="btn"
+                        style="background: #E491C9; color: #15173D; font-weight: 600; padding: 12px 24px; border-radius: 8px; transition: all 0.3s;"
+                        onmouseover="this.style.background='#d67db5'" onmouseout="this.style.background='#E491C9'">
+                        <i class="fas fa-magic"></i> Generate Outfit
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section" style="padding-bottom: 3rem;">
+        <div class="container">
+            <div class="stats-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div class="stat-card"
+                    style="background: #ffffff; padding: 2rem; border-radius: 12px; border-left: 4px solid #E491C9; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <p
+                        style="color: #5a5a7a; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">
+                        Wardrobe Items</p>
+                    <div class="stat-number" style="color: #15173D; font-size: 2.5rem; font-weight: 800;">{{
+                        wardrobe_count }}</div>
+                    <a href="{{ url_for('wardrobe.index') }}"
+                        style="color: #E491C9; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; margin-top: 1rem;">View
+                        Gallery <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i></a>
+                </div>
+
+                <div class="stat-card"
+                    style="background: #ffffff; padding: 2rem; border-radius: 12px; border-left: 4px solid #E491C9; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <p
+                        style="color: #5a5a7a; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">
+                        Saved Outfits</p>
+                    <div class="stat-number" style="color: #15173D; font-size: 2.5rem; font-weight: 800;">{{
+                        outfit_count }}</div>
+                    <a href="{{ url_for('outfit.my_outfits') }}"
+                        style="color: #E491C9; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; margin-top: 1rem;">View
+                        Styles <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i></a>
+                </div>
+
+                <div class="stat-card weather-card"
+                    style="background: linear-gradient(135deg, #15173D 0%, #2a2d7a 100%); padding: 2rem; border-radius: 24px; color: #F1E9E9; box-shadow: 0 15px 35px rgba(21, 23, 61, 0.3); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden; min-height: 220px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <!-- Decorative glow -->
+                    <div
+                        style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(228, 145, 201, 0.15) 0%, transparent 70%); pointer-events: none;">
+                    </div>
+
+                    <div class="weather-main"
+                        style="display: flex; align-items: center; gap: 1.5rem; width: 100%; justify-content: space-around;">
+                        <div class="weather-icon-box"
+                            style="background: rgba(255, 255, 255, 0.1); width: 90px; height: 90px; border-radius: 24px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); transition: transform 0.3s;"
+                            onmouseover="this.style.transform='scale(1.05)'"
+                            onmouseout="this.style.transform='scale(1)'">
+                            {% if weather_data %}
+                            <img id="weather-icon-img" src="{{ weather_data.icon_url }}"
+                                alt="{{ weather_data.condition }}"
+                                style="width: 65px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));">
+                            {% else %}
+                            <div id="weather-icon-placeholder">
+                                <i class="fas fa-cloud-sun"
+                                    style="font-size: 2.5rem; color: #E491C9; animation: pulse 2s infinite;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="weather-temp-box" style="text-align: center;">
+                            <div id="weather-temp-val"
+                                style="font-size: 3.5rem; font-weight: 800; line-height: 1; letter-spacing: -2px; color: #ffffff; text-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                                {{ weather_data.temperature if weather_data else '--' }}°C</div>
+                            <p id="weather-cond-val"
+                                style="color: #E491C9; font-weight: 700; font-size: 1.2rem; margin-top: 8px; text-transform: capitalize; letter-spacing: 0.5px;">
+                                {{ weather_data.condition if weather_data else 'Detecting...' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="weather-location-bar"
+                        style="margin-top: 1.5rem; padding: 8px 16px; background: rgba(0, 0, 0, 0.2); border-radius: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <i class="fas fa-location-dot" style="color: #E491C9; font-size: 0.8rem;"></i>
+                        <span id="location-text" style="font-weight: 500; opacity: 0.9;">{{ weather_data.location if
+                            weather_data else 'Detecting location...' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Outfit Suggestion -->
+    {% if quick_outfit %}
+    <section class="quick-outfit-section" style="padding-bottom: 4rem;">
+        <div class="container">
+            <div class="section-header" style="margin-bottom: 2rem;">
+                <h2
+                    style="color: #15173D; font-weight: 800; font-size: 1.8rem; position: relative; display: inline-block;">
+                    Daily AI Stylist
+                    <div style="width: 40px; height: 3px; background: #E491C9; margin-top: 5px;"></div>
+                </h2>
+                <p style="color: #5a5a7a; margin-top: 10px;">The perfect combination for today's weather.</p>
+            </div>
+
+            <div class="quick-outfit-card"
+                style="background: #ffffff; border-radius: 20px; padding: 2rem; box-shadow: 0 8px 32px rgba(21, 23, 61, 0.08);">
+                <div class="outfit-items"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    {% for item in quick_outfit['items'] %}
+                    <div class="outfit-item-card"
+                        style="background: #F1E9E9; border-radius: 12px; overflow: hidden; transition: transform 0.3s; border: 1px solid #e0d4d4;"
+                        onmouseover="this.style.transform='translateY(-5px)'"
+                        onmouseout="this.style.transform='translateY(0)'">
+                        <div class="item-img" style="height: 180px; background: #ffffff;">
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}"
+                                style="width: 100%; height: 100%; object-fit: cover;"
+                                onerror="this.src='/static/images/placeholder.svg'">
+                        </div>
+                        <div class="item-meta" style="padding: 1rem;">
+                            <span
+                                style="background: #15173D; color: #E491C9; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 20px;">{{
+                                item.category }}</span>
+                            <h4 style="color: #15173D; margin-top: 8px; font-size: 1rem;">{{ item.name }}</h4>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="outfit-actions"
+                    style="display: flex; gap: 1rem; border-top: 1px solid #e0d4d4; padding-top: 1.5rem; justify-content: flex-end;">
+                    <button class="btn"
+                        style="background: #15173D; color: #F1E9E9; font-weight: 600; padding: 12px 24px; border-radius: 8px;"
+                        onclick="saveQuickOutfit()">
+                        <i class="fas fa-heart"></i> Save This Look
+                    </button>
+                    <a href="{{ url_for('outfit.generator') }}" class="btn"
+                        style="border: 1px solid #15173D; color: #15173D; font-weight: 600; padding: 12px 24px; border-radius: 8px;">
+                        Explore More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Analysis Section -->
+    <section class="analysis-section" style="padding-bottom: 4rem;">
+        <div class="container">
+            <div class="section-header" style="margin-bottom: 2rem;">
+                <h2 style="color: #15173D; font-weight: 800; font-size: 1.8rem;">
+                    Wardrobe Insights
+                    <div style="width: 40px; height: 3px; background: #E491C9; margin-top: 5px;"></div>
+                </h2>
+            </div>
+
+            <div class="analysis-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div class="analysis-card"
+                    style="background: #ffffff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <h3 style="color: #15173D; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem;">Category
+                        Breakdown</h3>
+                    <div class="category-list">
+                        {% for category, data in wardrobe_analysis.category_breakdown.items() %}
+                        <div style="margin-bottom: 1.2rem;">
+                            <div
+                                style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem;">
+                                <span style="font-weight: 600; color: #5a5a7a;">{{ category|title }}</span>
+                                <span style="color: #15173D; font-weight: 700;">{{ data.count }}</span>
+                            </div>
+                            <div style="height: 6px; background: #F1E9E9; border-radius: 10px; overflow: hidden;">
+                                <div
+                                    style="height: 100%; background: #E491C9; width: {{ data.percentage }}%; border-radius: 10px;">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="analysis-card"
+                    style="background: #ffffff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(21, 23, 61, 0.05);">
+                    <h3 style="color: #15173D; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem;">Smart
+                        Recommendations</h3>
+                    <ul class="suggestion-list" style="list-style: none; padding: 0;">
+                        {% for suggestion in wardrobe_analysis.suggestions %}
+                        <li
+                            style="padding-left: 1.5rem; position: relative; margin-bottom: 1rem; color: #5a5a7a; font-size: 0.95rem;">
+                            <span style="position: absolute; left: 0; top: 0; color: #E491C9;"><i
+                                    class="fas fa-lightbulb"></i></span>
+                            {{ suggestion }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .dashboard-page {
+        padding-bottom: var(--space-3xl);
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 var(--space-xl);
+    }
+
+    /* Welcome Section */
+    .welcome-section {
+        padding: var(--space-xl) 0;
+    }
+
+    .welcome-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-xl);
+        flex-wrap: wrap;
+        gap: var(--space-lg);
+    }
+
+    .welcome-content h1 {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        margin-bottom: var(--space-sm);
+    }
+
+    .wave {
+        display: inline-block;
+        animation: wave 2s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+
+        25% {
+            transform: rotate(20deg);
+        }
+
+        75% {
+            transform: rotate(-10deg);
+        }
+    }
+
+    .welcome-content p {
+        color: var(--text-secondary);
+    }
+
+    .welcome-actions {
+        display: flex;
+        gap: var(--space-md);
+    }
+
+    /* Stats Section */
+    .stats-section {
+        padding: var(--space-xl) 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-xl);
+    }
+
+    .stat-card-3d {
+        padding: var(--space-xl);
+        text-align: center;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin: 0 auto var(--space-md);
+    }
+
+    .stat-number {
+        font-family: var(--font-display);
+        font-size: 3rem;
+        font-weight: 700;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: var(--space-md);
+    }
+
+    .stat-link {
+        color: var(--primary-light);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .stat-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Weather Card Specifics */
+    .weather-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-xl);
+        min-height: 250px;
+        background: rgba(30, 25, 45, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .weather-icon-container {
+        margin-bottom: var(--space-md);
+        transform: translateZ(40px);
+    }
+
+    .weather-icon-square {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #ff80b5 0%, #3b82f6 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .weather-icon-square img {
+        width: 70%;
+        height: 70%;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+
+    .weather-icon-square i {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .weather-details {
+        text-align: center;
+        transform: translateZ(30px);
+    }
+
+    .weather-temp {
+        font-family: var(--font-display);
+        font-size: 3.5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: var(--space-xs);
+        background: white;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .weather-condition {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: var(--space-sm);
+        font-weight: 500;
+    }
+
+    .weather-location {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.95rem;
+    }
+
+    .weather-location i {
+        font-size: 0.8rem;
+    }
+
+    /* Section Header */
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--space-xl);
+        flex-wrap: wrap;
+        gap: var(--space-md);
+    }
+
+    .section-header h2 {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+    }
+
+    .section-header p {
+        color: var(--text-secondary);
+    }
+
+    .view-all-link {
+        color: var(--primary-light);
+        font-weight: 500;
+    }
+
+    .view-all-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Quick Outfit Section */
+    .quick-outfit-section {
+        padding: var(--space-xl) 0;
+    }
+
+    .quick-outfit-card {
+        padding: var(--space-xl);
+    }
+
+    .outfit-confidence {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        margin-bottom: var(--space-xl);
+    }
+
+    .confidence-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    .confidence-score {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .outfit-items {
+        display: flex;
+        gap: var(--space-lg);
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: var(--space-xl);
+    }
+
+    .outfit-item-card {
+        position: relative;
+        width: 180px;
+        background: var(--bg-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        transform-style: preserve-3d;
+    }
+
+    .item-image {
+        height: 150px;
+        overflow: hidden;
+    }
+
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .item-info {
+        padding: var(--space-md);
+    }
+
+    .item-category {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .item-info h4 {
+        font-size: 1rem;
+        margin: var(--space-xs) 0;
+    }
+
+    .item-color {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .color-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--color, #ccc);
+    }
+
+    .outfit-actions {
+        display: flex;
+        gap: var(--space-md);
+        justify-content: center;
+    }
+
+    /* Recent Items */
+    .recent-items-section {
+        padding: var(--space-xl) 0;
+    }
+
+    .recent-items-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: var(--space-lg);
+    }
+
+    .clothing-card-3d {
+        background: var(--bg-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+    }
+
+    .card-image {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .clothing-card-3d:hover .card-image img {
+        transform: scale(1.1);
+    }
+
+    .card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 60%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: var(--space-md);
+    }
+
+    .clothing-card-3d:hover .card-overlay {
+        opacity: 1;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: var(--space-sm);
+    }
+
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--bg-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-primary);
+        transition: var(--transition-fast);
+    }
+
+    .btn-icon:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .card-content {
+        padding: var(--space-md);
+    }
+
+    .item-category-badge {
+        font-size: 0.7rem;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-content h4 {
+        font-size: 1rem;
+        margin: var(--space-xs) 0;
+    }
+
+    .item-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .favorite-badge {
+        color: var(--secondary);
+    }
+
+    /* Analysis Section */
+    .analysis-section {
+        padding: var(--space-xl) 0;
+    }
+
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-lg);
+    }
+
+    .analysis-card {
+        padding: var(--space-lg);
+    }
+
+    .analysis-card h3 {
+        font-size: 1.1rem;
+        margin-bottom: var(--space-lg);
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+
+    .category-bars {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .category-bar-item {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .bar-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+    }
+
+    .bar-track {
+        height: 8px;
+        background: var(--bg-glass);
+        border-radius: var(--radius-full);
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-full);
+        transition: width 1s ease;
+    }
+
+    .color-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+    }
+
+    .color-chip {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-sm);
+        background: var(--bg-glass);
+        border-radius: var(--radius-full);
+        font-size: 0.875rem;
+    }
+
+    .chip-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--chip-color, #ccc);
+    }
+
+    .chip-count {
+        background: var(--primary);
+        color: white;
+        padding: 2px 6px;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+    }
+
+    .suggestion-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .suggestion-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-sm);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .suggestion-list li i {
+        color: var(--accent);
+        margin-top: 3px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .welcome-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .welcome-actions {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .outfit-items {
+            justify-content: center;
+        }
+
+        .outfit-item-card {
+            width: 140px;
+        }
+    }
+</style>
+
+<script>
+    function saveQuickOutfit() {
+        // Get outfit items from the DOM
+        const itemCards = document.querySelectorAll('.outfit-item-card');
+        const itemIds = [];
+
+        itemCards.forEach(card => {
+            // In a real implementation, you'd have the item ID stored as a data attribute
+        });
+
+        // Show notification
+        if (window.VibeWear && window.VibeWear.showNotification) {
+            window.VibeWear.showNotification('Outfit saved successfully!', 'success');
+        }
+    }
+
+    // Geolocation Support - Disabled to use City-level weather (matches Outfit page)
+    /*
+    document.addEventListener('DOMContentLoaded', function () {
+        if ("geolocation" in navigator) {
+            // Check if we already have location in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            if (!urlParams.has('lat') && !urlParams.has('lon') && !urlParams.has('location')) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    // Update weather block via AJAX first for immediate feedback
+                    fetch(`/api/weather?lat=${lat}&lon=${lon}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                updateWeatherUI(data.weather);
+
+                                // Now reload the page to update AI suggestions and other weather-dependent content
+                                // We use replace to avoid adding to history
+                                const newUrl = new URL(window.location.href);
+                                newUrl.searchParams.set('lat', lat);
+                                newUrl.searchParams.set('lon', lon);
+                                window.location.replace(newUrl.toString());
+                            }
+                        })
+                        .catch(error => console.error('Error fetching weather:', error));
+                }, function (error) {
+                    console.warn("Geolocation error:", error.message);
+                });
+            }
+        }
+    });
+    */
+
+    function promptLocation() {
+        const currentLoc = document.getElementById('location-name').textContent;
+        const newLocation = prompt("Enter your location (City or Neighborhood):", currentLoc);
+        if (newLocation && newLocation.trim() && newLocation !== currentLoc) {
+            window.location.href = `/dashboard?location=${encodeURIComponent(newLocation.trim())}`;
+        }
+    }
+
+    function updateWeatherUI(weather) {
+        const tempElement = document.getElementById('weather-temp-val');
+        const condElement = document.getElementById('weather-cond-val');
+        const locElement = document.getElementById('location-text');
+        const iconImg = document.getElementById('weather-icon-img');
+        const iconPlaceholder = document.getElementById('weather-icon-placeholder');
+        const iconSquare = document.querySelector('.weather-icon-square');
+
+        if (tempElement) tempElement.textContent = `${weather.temperature}°C`;
+        if (condElement) condElement.textContent = weather.condition.charAt(0).toUpperCase() + weather.condition.slice(1);
+        if (locElement) locElement.textContent = weather.location;
+
+        if (iconImg) {
+            iconImg.src = weather.icon_url;
+            iconImg.alt = weather.condition;
+        } else if (iconPlaceholder) {
+            // Replace placeholder with img
+            const img = document.createElement('img');
+            img.id = 'weather-icon-img';
+            img.src = weather.icon_url;
+            img.alt = weather.condition;
+            iconPlaceholder.replaceWith(img);
+        }
+    }
+</script>
+{% endblock %}

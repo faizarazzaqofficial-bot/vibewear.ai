@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VibeWear AI - Intelligent Fashion Recommendation System">
+    <title>{% block title %}VibeWear AI{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/vibewear-logo.jpg') }}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/3d-effects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+        </div>
+        <p class="loading-text">Loading VibeWear AI...</p>
+    </div>
+
+    <!-- Background Effects -->
+    <div class="bg-gradient"></div>
+    <div class="bg-particles" id="particles"></div>
+    
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar" style="background-color: #15173D; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 20px rgba(21,23,61,0.15);">
+        <div class="nav-container">
+            <a href="{{ url_for('main.index') }}" class="logo" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                <img src="{{ url_for('static', filename='images/vibewear-logo.jpg') }}" alt="VibeWear AI" style="height: 40px; width: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #E491C9;">
+                <span style="color: #ffffff; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px;">VibeWear<span style="color: #E491C9;">AI</span></span>
+            </a>
+            
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" style="color: #E491C9;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <ul class="nav-menu" id="navMenu">
+                {% if session.user_id %}
+                <li class="nav-item">
+                    <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" style="color: #F1E9E9;">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('wardrobe.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('wardrobe') %}active{% endif %}" style="color: #F1E9E9;">
+                        <i class="fas fa-tshirt"></i>
+                        <span>Wardrobe</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('outfit.generator') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('outfit') %}active{% endif %}" style="color: #F1E9E9;">
+                        <i class="fas fa-magic"></i>
+                        <span>Outfit AI</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('shop.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('shop') %}active{% endif %}" style="color: #F1E9E9;">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Shop</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <button class="nav-link user-menu-toggle" id="userMenuToggle" style="color: #F1E9E9; background: rgba(228, 145, 201, 0.1);">
+                        <div class="user-avatar" style="background: #E491C9; color: #15173D;">
+                            {{ session.user_name[0]|upper if session.user_name else 'U' }}
+                        </div>
+                        <span>{{ session.user_name }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu glass-dropdown">
+                        <li>
+                            <a href="{{ url_for('auth.profile') }}">
+                                <i class="fas fa-user"></i>
+                                Profile
+                            </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                            <a href="{{ url_for('auth.logout') }}" class="logout-link">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" style="color: #F1E9E9;">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('main.features') }}" class="nav-link {% if request.endpoint == 'main.features' %}active{% endif %}" style="color: #F1E9E9;">Features</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('auth.login') }}" class="nav-link btn-login" style="color: #F1E9E9; border-color: rgba(228, 145, 201, 0.3);">Login</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('auth.register') }}" class="nav-link" style="background: #E491C9; color: #15173D; font-weight: 600; border-radius: 8px; padding: 10px 20px;">Get Started</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-container" id="flashContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" data-auto-dismiss="5000">
+                        <div class="flash-icon">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif category == 'error' or category == 'danger' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flash-content">
+                            <p>{{ message }}</p>
+                        </div>
+                        <button class="flash-close" aria-label="Close message">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="flash-progress"></div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: 0;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" style="background-color: #15173D; color: #F1E9E9; padding: 4rem 2rem 2rem;">
+        <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 3rem; max-width: 1200px; margin: 0 auto;">
+            <div class="footer-brand">
+                <div class="footer-logo" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px;">
+                    <img src="{{ url_for('static', filename='images/vibewear-logo.jpg') }}" alt="VibeWear AI" style="height: 50px; width: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #E491C9;">
+                    <span style="color: #ffffff; font-size: 1.8rem; font-weight: 800;">VibeWear<span style="color: #E491C9;">AI</span></span>
+                </div>
+                <p style="opacity: 0.7; margin-bottom: 1.5rem;">Elevate your style with AI-powered fashion recommendations. Your personal stylist, anywhere, anytime.</p>
+                <div class="social-links" style="display: flex; gap: 1rem;">
+                    <a href="#" style="color: #F1E9E9; font-size: 1.2rem;" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" style="color: #F1E9E9; font-size: 1.2rem;" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" style="color: #F1E9E9; font-size: 1.2rem;" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" style="color: #F1E9E9; font-size: 1.2rem;" class="social-icon"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4 style="color: #E491C9; margin-bottom: 1.5rem; font-size: 1.1rem;">Quick Links</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.8rem;"><a href="{{ url_for('main.index') }}" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">Home</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="{{ url_for('main.features') }}" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">Features</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="{{ url_for('main.about') }}" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4 style="color: #E491C9; margin-bottom: 1.5rem; font-size: 1.1rem;">Support</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.8rem;"><a href="#" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">Contact Us</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="#" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">Privacy Policy</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="#" style="color: #F1E9E9; opacity: 0.8; transition: all 0.3s;" onmouseover="this.style.color='#E491C9'; this.style.opacity='1'" onmouseout="this.style.color='#F1E9E9'; this.style.opacity='0.8'">Terms of Service</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4 style="color: #E491C9; margin-bottom: 1.5rem; font-size: 1.1rem;">Contact</h4>
+                <p style="opacity: 0.7; margin-bottom: 0.5rem;"><i class="fas fa-envelope" style="margin-right: 10px; color: #E491C9;"></i> hello@vibewear.ai</p>
+                <p style="opacity: 0.7;"><i class="fas fa-map-marker-alt" style="margin-right: 10px; color: #E491C9;"></i> Fashion District, NY</p>
+            </div>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid rgba(228,145,201,0.3); margin: 3rem 0 2rem;">
+        
+        <div class="footer-bottom" style="text-align: center; opacity: 0.5; font-size: 0.9rem;">
+            <p>&copy; 2024 VibeWear AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/3d-effects.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ outfit.name }} - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="outfit-detail-page">
+    <div class="container">
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumb reveal">
+            <a href="{{ url_for('outfit.my_outfits') }}">My Outfits</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ outfit.name }}</span>
+        </nav>
+
+        <div class="detail-grid">
+            <!-- Left: Outfit Visualization -->
+            <div class="items-column reveal">
+                <div class="detail-section-header">
+                    <h2><i class="fas fa-tshirt"></i> Outfit Items</h2>
+                    <p>Calculated combinations for your style</p>
+                </div>
+
+                <div class="items-grid-large">
+                    {% for item in outfit.items %}
+                    <a href="{{ url_for('wardrobe.view_item', item_id=item.id) }}" class="item-card-compact glass-card reveal" style="animation-delay: {{ loop.index * 0.1 }}s">
+                        <div class="item-image">
+                            <img src="{{ item.get_image_path() }}" alt="{{ item.name }}">
+                            <div class="item-badge">{{ item.category|title }}</div>
+                        </div>
+                        <div class="item-info">
+                            <h4>{{ item.name }}</h4>
+                            <div class="item-meta">
+                                <span class="color-dot" style="background-color: {{ item.color }}"></span>
+                                {{ item.color|title }}
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Purchase Suggestions (Missing items) -->
+                {% set links = outfit.purchase_links.all() %}
+                {% if links %}
+                <div class="detail-section-header mt-xl">
+                    <h2><i class="fas fa-shopping-cart"></i> Complete the Look</h2>
+                    <p>Hand-picked suggestions to fill your wardrobe gaps</p>
+                </div>
+                <div class="purchase-links-list">
+                    {% for link in links %}
+                    <div class="purchase-link-card glass-card reveal">
+                        <div class="link-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="link-info">
+                            <h4>{{ link.item_name }}</h4>
+                            <span class="retailer-tag">{{ link.retailer }}</span>
+                            <p>Suggested {{ link.item_category }} for this outfit</p>
+                        </div>
+                        <a href="{{ link.url }}" target="_blank" class="btn btn-secondary btn-sm">
+                            Shop Now
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Meta & Actions -->
+            <div class="meta-column reveal">
+                <div class="meta-container sticky-top">
+                    <div class="outfit-meta-card glass-card">
+                        <div class="meta-header">
+                            <div class="outfit-tag">{{ outfit.occasion|title if outfit.occasion else 'Daily' }}</div>
+                            <h1 class="outfit-title">{{ outfit.name }}</h1>
+                        </div>
+
+                        {% if outfit.ai_confidence_score %}
+                        <div class="ai-score-row">
+                            <div class="score-circle" style="--percent: {{ (outfit.ai_confidence_score * 100)|int }}">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" stroke-dasharray="{{ (outfit.ai_confidence_score * 100)|int }}, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <div class="score-inner">
+                                    <span class="score-value">{{ (outfit.ai_confidence_score * 100)|int }}%</span>
+                                    <span class="score-label">Match</span>
+                                </div>
+                            </div>
+                            <div class="score-text">
+                                <h3>AI Style Score</h3>
+                                <p>This outfit strongly aligns with your established style preferences and color theory.</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="weather-meta-info">
+                            <div class="weather-pill">
+                                <i class="fas fa-thermometer-half"></i>
+                                {{ outfit.temperature }}°C
+                            </div>
+                            <div class="weather-pill">
+                                <i class="fas fa-cloud"></i>
+                                {{ outfit.weather_condition|title }}
+                            </div>
+                        </div>
+
+                        <div class="usage-stats-grid">
+                            <div class="usage-stat">
+                                <span class="label">Total Wears</span>
+                                <span class="value" id="wearCount">{{ outfit.wear_count }}</span>
+                            </div>
+                            <div class="usage-stat">
+                                <span class="label">Last Worn</span>
+                                <span class="value" id="lastWorn">
+                                    {{ outfit.last_worn.strftime('%b %d, %Y') if outfit.last_worn else 'Never' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        {% if outfit.notes %}
+                        <div class="notes-section">
+                            <h4><i class="fas fa-sticky-note"></i> Notes</h4>
+                            <p>{{ outfit.notes }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="detail-actions">
+                            <button class="btn btn-primary btn-lg btn-3d wear-outfit-btn" data-outfit-id="{{ outfit.id }}">
+                                <i class="fas fa-check"></i>
+                                Mark as Worn Today
+                            </button>
+                            <div class="secondary-actions-row">
+                                <button class="btn btn-secondary toggle-fav-btn {% if outfit.is_favorite %}active{% endif %}" data-outfit-id="{{ outfit.id }}">
+                                    <i class="{% if outfit.is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
+                                    {{ 'Favorited' if outfit.is_favorite else 'Favorite' }}
+                                </button>
+                                <form action="{{ url_for('outfit.delete_outfit', outfit_id=outfit.id) }}" method="POST" onsubmit="return confirm('Delete this outfit from your collection?');">
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.outfit-detail-page {
+    padding: var(--space-xl) 0 var(--space-3xl);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    color: var(--text-muted);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: var(--space-2xl);
+    align-items: start;
+}
+
+.detail-section-header {
+    margin-bottom: var(--space-xl);
+}
+
+.detail-section-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+}
+
+.detail-section-header p {
+    color: var(--text-secondary);
+}
+
+.mt-xl { margin-top: var(--space-2xl); }
+
+/* Items Grid */
+.items-grid-large {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-lg);
+}
+
+.item-card-compact {
+    padding: var(--space-md);
+    transition: var(--transition-normal);
+}
+
+.item-card-compact:hover {
+    transform: translateY(-8px);
+}
+
+.item-card-compact .item-image {
+    position: relative;
+    height: 180px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: var(--space-md);
+}
+
+.item-card-compact .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-card-compact .item-badge {
+    position: absolute;
+    bottom: var(--space-sm);
+    left: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+}
+
+.item-card-compact h4 {
+    font-size: 0.95rem;
+    margin-bottom: var(--space-xs);
+}
+
+.item-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* Purchase Links */
+.purchase-links-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.purchase-link-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+}
+
+.link-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--gradient-accent);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.link-info {
+    flex: 1;
+}
+
+.retailer-tag {
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.link-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Meta Container */
+.sticky-top {
+    position: sticky;
+    top: 100px;
+}
+
+.outfit-meta-card {
+    padding: var(--space-2xl);
+}
+
+.meta-header {
+    margin-bottom: var(--space-xl);
+}
+
+.outfit-tag {
+    font-size: 0.75rem;
+    color: var(--primary-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: var(--space-xs);
+}
+
+.outfit-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+}
+
+/* AI Score */
+.ai-score-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-lg);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.score-circle {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.circular-chart {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.05);
+    stroke-width: 2.8;
+}
+
+.circle {
+    fill: none;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke: var(--accent);
+    transition: stroke-dasharray 0.3s ease;
+}
+
+.score-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-value {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.score-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.score-text h3 {
+    font-size: 1rem;
+    margin-bottom: var(--space-xs);
+}
+
+.score-text p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* Weather Pills */
+.weather-meta-info {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.weather-pill {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-glass);
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-secondary);
+}
+
+.weather-pill i { color: var(--accent); }
+
+/* Usage Stats */
+.usage-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.usage-stat {
+    padding: var(--space-md);
+    background: rgba(255,255,255,0.02);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+}
+
+.usage-stat .label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.usage-stat .value {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.notes-section {
+    margin-bottom: var(--space-xl);
+}
+
+.notes-section h4 {
+    font-size: 0.9rem;
+    margin-bottom: var(--space-sm);
+    color: var(--text-secondary);
+}
+
+.notes-section p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Actions */
+.detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.secondary-actions-row {
+    display: flex;
+    gap: var(--space-md);
+}
+
+.secondary-actions-row .btn-secondary { flex: 1; }
+
+@media (max-width: 1024px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .sticky-top { position: static; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Wear outfit
+    const wearBtn = document.querySelector('.wear-outfit-btn');
+    if (wearBtn) {
+        wearBtn.addEventListener('click', async function() {
+            const outfitId = this.dataset.outfitId;
+            try {
+                const response = await fetch(`/outfit/outfit/${outfitId}/wear`, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('wearCount').textContent = data.wear_count;
+                    document.getElementById('lastWorn').textContent = 'Today';
+                    if (window.VibeWear && window.VibeWear.showNotification) {
+                        window.VibeWear.showNotification(data.message, 'success');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    }
+
+    // Toggle favorite
+    const favBtn = document.querySelector('.toggle-fav-btn');
+    if (favBtn) {
+        favBtn.addEventListener('click', async function() {
+            const outfitId = this.dataset.outfitId;
+            const icon = this.querySelector('i');
+            try {
+                const response = await fetch(`/outfit/outfit/${outfitId}/toggle-favorite`, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.classList.toggle('active');
+                    icon.classList.toggle('fas');
+                    icon.classList.toggle('far');
+                    this.innerHTML = data.is_favorite ? '<i class="fas fa-heart"></i> Favorited' : '<i class="far fa-heart"></i> Favorite';
+                    if (window.VibeWear && window.VibeWear.showNotification) {
+                        window.VibeWear.showNotification(data.is_favorite ? 'Added to favorites' : 'Removed from favorites', 'success');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

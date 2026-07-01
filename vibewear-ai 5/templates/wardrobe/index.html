@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wardrobe - VibeWear AI{% endblock %}
+
+{% block content %}
+<div class="wardrobe-page" style="background: #F1E9E9; min-height: 100vh; padding-bottom: 4rem;">
+    <!-- Page Header -->
+    <div class="page-header" style="padding: 4rem 0 2rem; text-align: center;">
+        <div class="container">
+            <h1 class="page-title" style="color: #15173D; font-weight: 800; font-size: 3rem; margin-bottom: 0.5rem;">My Wardrobe</h1>
+            <p class="page-subtitle" style="color: #5a5a7a; font-size: 1.1rem;">Manage and organize your clothing collection</p>
+        </div>
+    </div>
+
+    <!-- Filters & Actions -->
+    <section class="filters-section" style="margin-bottom: 3rem;">
+        <div class="container">
+            <div class="filters-bar" style="background: #ffffff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+                <form class="filters-form" method="GET" action="{{ url_for('wardrobe.index') }}" style="display: flex; gap: 1rem; flex-wrap: wrap; flex: 1;">
+                    <input type="text" name="search" placeholder="Search items..." value="{{ search }}" style="padding: 10px 15px; border: 1.5px solid #e0d4d4; border-radius: 8px; background: #F1E9E9; color: #15173D; outline: none; min-width: 200px;">
+                    
+                    <select name="category" style="padding: 10px 15px; border: 1.5px solid #e0d4d4; border-radius: 8px; background: #F1E9E9; color: #15173D; outline: none;">
+                        <option value="">All Categories</option>
+                        {% for cat, subcats in categories.items() %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat|title }}</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <button type="submit" style="background: #15173D; color: #F1E9E9; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='#E491C9'; this.style.color='#15173D'" onmouseout="this.style.background='#15173D'; this.style.color='#F1E9E9'">
+                        Filter
+                    </button>
+                </form>
+                
+                <a href="{{ url_for('wardrobe.add_item') }}" class="btn" style="background: #E491C9; color: #15173D; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 12px rgba(228, 145, 201, 0.2);" onmouseover="this.style.background='#d67db5'" onmouseout="this.style.background='#E491C9'">
+                    <i class="fas fa-plus"></i> Add Item
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Items Grid -->
+    <section class="items-section">
+        <div class="container">
+            {% if items %}
+            <div class="items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem;">
+                {% for item in items %}
+                <div class="wardrobe-item-card" style="background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(21, 23, 61, 0.05); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div class="item-image-wrapper" style="height: 280px; position: relative;">
+                        <img src="{{ item.get_image_path() }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/static/images/placeholder.svg'">
+                        
+                        <div style="position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px;">
+                            {% if item.is_favorite %}
+                            <div style="background: #E491C9; color: #15173D; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="item-overlay" style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 1rem; background: linear-gradient(to top, rgba(21, 23, 61, 0.8), transparent); display: flex; justify-content: flex-end; gap: 10px; opacity: 0; transition: opacity 0.3s;">
+                            <a href="{{ url_for('wardrobe.view_item', item_id=item.id) }}" style="background: #F1E9E9; color: #15173D; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none;"><i class="fas fa-eye"></i></a>
+                            <a href="{{ url_for('wardrobe.edit_item', item_id=item.id) }}" style="background: #F1E9E9; color: #15173D; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none;"><i class="fas fa-edit"></i></a>
+                        </div>
+                        <style>
+                            .wardrobe-item-card:hover .item-overlay { opacity: 1 !important; }
+                        </style>
+                    </div>
+                    
+                    <div class="item-details" style="padding: 1.25rem;">
+                        <span style="color: #E491C9; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">{{ item.category }}</span>
+                        <h3 style="color: #15173D; font-size: 1.1rem; font-weight: 700; margin: 5px 0 10px;">{{ item.name }}</h3>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="width: 12px; height: 12px; border-radius: 50%; background: {{ item.color }}; border: 1px solid #e0d4d4;"></span>
+                            <span style="color: #5a5a7a; font-size: 0.9rem;">{{ item.color|title }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="text-align: center; padding: 5rem 0;">
+                <div style="font-size: 4rem; color: #e0d4d4; margin-bottom: 1.5rem;"><i class="fas fa-tshirt"></i></div>
+                <h3 style="color: #15173D; font-size: 1.5rem; font-weight: 700;">No items found</h3>
+                <p style="color: #5a5a7a; margin-bottom: 2rem;">Try adjusting your filters or add a new item.</p>
+                <a href="{{ url_for('wardrobe.add_item') }}" class="btn" style="background: #15173D; color: #F1E9E9; padding: 12px 30px; border-radius: 8px; text-decoration: none;">Add Your First Item</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<script>
+// Keep the existing favorite toggle script if needed, or handle via page refresh
+</script>
+
+<script>
+// Toggle favorite
+document.querySelectorAll('.toggle-fav-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const itemId = this.dataset.itemId;
+        const icon = this.querySelector('i');
+        
+        try {
+            const response = await fetch(`/wardrobe/item/${itemId}/toggle-favorite`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.classList.toggle('active');
+                icon.classList.toggle('fas');
+                icon.classList.toggle('far');
+                
+                if (window.VibeWear && window.VibeWear.showNotification) {
+                    window.VibeWear.showNotification(data.message, 'success');
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+});
+</script>
+{% endblock %}
